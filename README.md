@@ -1,50 +1,37 @@
 # Sports Reporter Tools
 
-A documentation library and research archive for AI-supported sports-journalism
-teaching: runnable analysis/tutoring prompts, plus the design notes, evidence
-logs and working papers behind them.
+Prompts that show sports writers how their writing works on a reader. They analyse and teach. They don't write the piece.
 
 **Live site:** https://markbeachill.github.io/sports-reporter-tools/
 
-## What's here
+Part of the same family as [TutorPrompts](https://github.com/markbeachill/tutorprompts), [Reflective Writer](https://github.com/markbeachill/reflectivewriter) and [Writing Doctor](https://github.com/markbeachill/writing-doctor).
 
-The archive uses four document streams:
+| Tool | For |
+| --- | --- |
+| SR1 Match Report Analyser | A full analysis of a match report |
+| SR2 Match Report Coach | One thing to learn from a match report, for beginners |
+| SR3 Match Preview Analyser | A match preview |
+| SR4 Feature Analysis Tool | A feature |
 
-- **Tools (SR1–SR4)** — copiable AI prompts. Open a tool page and press
-  **Copy prompt** to copy the full prompt, then paste it into an AI assistant.
-  SR1 match-report analyser, SR2 beginner coach, SR3 preview analyser,
-  SR4 feature analysis tool.
-- **Design notes (SRD)** — the design rationale and conceptual spine.
-- **Evidence (SRE)** — validation and test logs.
-- **Papers (SRP)** — working papers and article skeletons.
+## Use the prompts
 
-The original source documents (`.md` and `.docx`) and the **benchmark/**
-testing protocol live in `source/`. The benchmark is a reproducible-testing
-scaffold (rubric, templates, model-comparison matrix) and is linked from the
-site rather than rendered as pages.
+Download [the library with a menu](docs/prompt-libraries/latest/sports_reporter_library.md) or a [single tool](docs/prompt-libraries/latest/single-tools/), and upload it to an AI chat. Type `prompt` in the library to see the menu.
 
-## How it's built
+## Where things are
 
-The site is plain static HTML/CSS/JS in `docs/` — **no build step is required to
-serve it**. GitHub Pages serves the `docs/` folder directly. A `.nojekyll` file is
-included so Pages serves the files as-is.
+| Folder | What it is |
+| --- | --- |
+| `src/prompt-library/` | The prompts and their menu. Edit here. |
+| `scripts/` | The build and its checks, with a pinned copy of the shared [prompt-platform](https://github.com/markbeachill/prompt-platform) |
+| `docs/prompt-libraries/` | Built downloads. `latest/` is current and each `v…/` folder is a fixed release. |
+| `docs/` (the rest) | The website, still in its original form |
+| `archive/` | The original prompts, design notes, papers, test log and site build |
 
-The HTML was generated from the source files with `build/build.py`. The raw prompt
-files live in `docs/prompts/` and are also embedded in each tool page, so the
-**Copy prompt** buttons work whether or not the page can fetch.
+## Build and check
 
-### Publishing on GitHub Pages
+Python 3.12 or later. Nothing to install.
 
-1. Push this repo to `https://github.com/markbeachill/sports-reporter-tools`.
-2. In the repo: **Settings → Pages**.
-3. Under **Build and deployment**, set **Source: Deploy from a branch**.
-4. Choose **Branch: `main`** and **Folder: `/docs`**, then **Save**.
-5. The site publishes at the URL above (give it a minute on first deploy).
-
-No Actions workflow or build command is needed.
-
-## Note on the source README
-
-The upstream `source/README.md` has a small copy-paste glitch: the SR4 bullet
-was inserted inside the SR3 description. The site renders SR3 and SR4 correctly;
-worth fixing in the source when convenient.
+    python scripts/build_prompt_libraries.py
+    python scripts/build_prompt_libraries.py --check
+    python scripts/test_library.py
+    python scripts/test_prompt_engine.py

@@ -1,0 +1,32 @@
+{
+  "tools": [
+    {
+      "id": "match-report-analyser",
+      "code": "SR1",
+      "title": "Match Report Analyser",
+      "tool_mode": "tiered_review",
+      "launcher_description": "see how your match report works on a reader: what they learn, what they care about and how hard the words work."
+    },
+    {
+      "id": "match-report-coach",
+      "code": "SR2",
+      "title": "Match Report Coach (beginner route)",
+      "tool_mode": "full_review",
+      "launcher_description": "newer to match reports? Learn one move that would make yours stronger."
+    },
+    {
+      "id": "match-preview-analyser-sr3",
+      "code": "SR3",
+      "title": "Match Preview Analyser",
+      "tool_mode": "tiered_review",
+      "launcher_description": "see what your preview gives a reader before the match."
+    },
+    {
+      "id": "feature-analysis-tool",
+      "code": "SR4",
+      "title": "Feature Analysis Tool",
+      "tool_mode": "tiered_review",
+      "launcher_description": "see how your feature carries a reader from curiosity to meaning."
+    }
+  ]
+}

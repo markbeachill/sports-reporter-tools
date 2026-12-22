@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "sports-reporter",
+  "profile": "sports-reporter",
+  "kind": "custom",
+  "include_tools": [
+    "SR1",
+    "SR2",
+    "SR3",
+    "SR4"
+  ]
+}
