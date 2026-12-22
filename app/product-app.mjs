@@ -68,6 +68,17 @@ const releases = [
     tag: "desktop-v" + product.version,
     date: product.released,
     minor: false,
+    headline: "Help with choosing how to use AI",
+    changes: [
+      "How to use AI is now the first section in Settings.",
+      "Its Help button opens a page that explains the choices, says which suits you, and links to each AI service.",
+    ],
+  },
+  {
+    version: "0.1.0",
+    tag: "desktop-v0.1.0",
+    date: "22 December 2026",
+    minor: false,
     headline: "Write, ask the coach and revise in one place",
     changes: [
       "Choose one of the four Sports Reporter tools, send your piece to your own AI chat, and keep the feedback beside your draft.",
@@ -87,6 +98,7 @@ export default {
     ["https://github.com/markbeachill/tutorprompts", "https://github.com/" + REPO],
   ],
   replace: { "js/catalogue.js": join(root, ".build/catalogue.js") },
+  pages: { "how-to-use-ai.html": join(here, "how-to-use-ai.html") },
   add: {
     "css/sports.css": join(here, "sports.css"),
     "css/sports.svg": join(here, "sports.svg"),
