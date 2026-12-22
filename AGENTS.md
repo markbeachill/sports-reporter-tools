@@ -14,3 +14,4 @@ Read README.md first.
 - To see the current screens cheaply, read https://markbeachill.github.io/ui-review/ui-review/sports-reporter/screens.txt.
 - Read `LABELS.md` before changing names or labels, or the screen review in `tools/label-review` (a pinned copy: change it in desktop-platform).
 - `archive/` is history. Don't edit it or build from it.
+- Example pages come from the saved chats in `testing/records/`. Never edit a record. To replace one, run a new chat from `testing/test-cards.md`, save it in the same form, then change its entry in `EXAMPLES` in `scripts/build_site.py`, and the model, date and library version it states.

@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from chat_page import chat
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "src/site"
 DOCS = ROOT / "docs"
@@ -20,7 +22,7 @@ REPO = "https://github.com/markbeachill/sports-reporter-tools"
 VERSION = json.loads((ROOT / "app/product.json").read_text(encoding="utf-8"))["version"]
 LIBRARY = "prompt-libraries/latest/"
 
-NAV = [("tools/", "Tools"), ("how-to/", "How to use"), ("app/", "App"), ("downloads/", "Downloads"),
+NAV = [("tools/", "Tools"), ("examples/", "Examples"), ("how-to/", "How to use"), ("app/", "App"), ("downloads/", "Downloads"),
        ("research/", "Research"), ("about/", "About")]
 
 TOOLS = [
@@ -45,6 +47,17 @@ TOOLS = [
          gives="What the feature promises, where the reader's journey weakens, and one experiment to try.",
          more="Say <code>coach</code> for a beginner version, or <code>expand</code> or <code>full</code> for more."),
 ]
+
+EXAMPLES = {
+    "SR1": ("sr1-late-winner", "Late winner at Marsh Lane",
+            "A trainee's match report saves its best moment for the end. The tool shows where the reader is kept waiting, walks through the report, then reads a new opening."),
+    "SR2": ("sr2-school-hockey", "A school hockey match",
+            "A 15-year-old learns one move, asks the tool to write the opening, and ends up writing it themselves."),
+    "SR3": ("sr3-saturdays-derby", "Saturday's derby",
+            "A preview has two facts that belong together and never meet. The writer joins them, then asks what to do with everything left over."),
+    "SR4": ("sr4-island-ferry", "The 6.10 to the mainland",
+            "A feature about an island football club hides its real story. The writer defends the last paragraph, then tries another."),
+}
 
 RESEARCH = [
     ("Design notes", "Why the tools work the way they do.", [
@@ -155,11 +168,29 @@ def pages():
 <p><strong>Use it when:</strong> {t['use']}</p>
 <p><strong>What you get:</strong> {t['gives']}</p>
 <p>{t['more']}</p>
+<p><a href="../examples/{EXAMPLES[t['code']][0]}.html">See a real chat with this tool</a></p>
 <p class="row"><button class="btn" type="button" data-copy="../{LIBRARY}single-tools/{t['file']}.md">Copy the prompt</button> <a class="btn alt" href="../{LIBRARY}single-tools/{t['file']}.md" download>Download</a> <span class="small" role="status"></span></p>
 </section>""" for t in TOOLS)
     out["tools/index.html"] = page("tools/index.html", "Tools", "The four Sports Reporter tools: two for match reports, one for previews and one for features.", f"""<h1>Tools</h1>
 <p class="lead">Each tool reads one complete piece and does one job. Not sure between the first two? Start with the Coach.</p>
 {sections}""", ("copy.js",))
+
+    items = "".join(f'<li><h3><span class="code">{t["code"]}</span> <a href="{EXAMPLES[t["code"]][0]}.html">{EXAMPLES[t["code"]][1]}</a></h3><p>{EXAMPLES[t["code"]][2]}</p></li>' for t in TOOLS)
+    out["examples/index.html"] = page("examples/index.html", "Examples", "A real AI chat with each of the four Sports Reporter tools, unedited.", f"""<h1>Examples</h1>
+<p class="lead">One real chat with each tool, so you can see what you would get before you paste in your own piece.</p>
+<ul class="tools wide">{items}</ul>
+<h2>How these were made</h2>
+<p>The pieces, people and matches are made up, and the writer in each chat was played by a second AI. The tool's replies are real. They came from Claude Opus 5.6 on 22 December 2026, using library version 1.0, and nothing has been edited. Each chat was run once. Another AI, or the same one on another day, will say something different.</p>
+<p>The <a href="{REPO}/tree/main/testing">full transcripts and test cards</a> are on GitHub. <a href="../about/#tested">What the chats showed</a></p>""")
+    for t in TOOLS:
+        slug, title, line = EXAMPLES[t["code"]]
+        record = (ROOT / "testing/records" / f"{slug}.md").read_text(encoding="utf-8")
+        out[f"examples/{slug}.html"] = page(f"examples/{slug}.html", f"{t['code']} example: {title}", line, f"""<p class="small"><a href="./">Examples</a> · {t['code']} {t['name']}</p>
+<h1>{title}</h1>
+<p class="lead">{line}</p>
+<p class="small">The piece is made up and the writer was played by a second AI. The tool's replies are from a real chat with Claude Opus 5.6 on 22 December 2026, using library version 1.0, and have not been edited. The opening menu is left out.</p>
+{chat(record, "Writer", t["name"])}
+<p class="row"><a class="btn" href="../tools/#{t['code'].lower()}">Use this tool</a> <a class="btn alt" href="./">More examples</a></p>""")
 
     out["how-to/index.html"] = page("how-to/index.html", "How to use the tools", "Use Sports Reporter in the app, as a library in an AI chat, or one prompt at a time.", f"""<h1>How to use the tools</h1>
 <h2>In the app</h2>
@@ -243,12 +274,14 @@ def pages():
 <p class="lead">Sports Reporter Tools is a set of AI prompts, and an app to use them in, made by Mark Beachill for people learning to write about sport.</p>
 <h2>The idea</h2>
 <p>AI can turn out fluent match copy. That is little use to someone learning the craft, and fluent is often the problem. These tools work the other way round: you write, and the AI shows you how the piece lands. A writer who can see that can fix it.</p>
-<h2>How far it has been tested</h2>
-<p>SR1 and SR3 were tried on a small number of real pieces while they were being designed, and changed as a result. SR4 is newer. None has had a full test across AI models, so treat what they say as one reader's view. The <a href="../research/">Research</a> pages have the details.</p>
+<h2 id="tested">How far it has been tested</h2>
+<p>SR1 and SR3 were tried on a small number of real pieces while they were being designed, and changed as a result. The <a href="../research/">Research</a> pages have the details.</p>
+<p>In December 2026 each tool had <a href="../examples/">one full chat</a> with Claude Opus 5.6, using made-up pieces. A different AI then marked the chats against <a href="{REPO}/blob/main/testing/test-cards.md">test cards</a>. No tool wrote the piece or predicted a result, and they found nearly all the faults planted in the texts. There were two weak spots. SR2's made-up example was close enough to the writer's own match that the writer borrowed its sentence pattern. SR3 phrased a couple of its points so neatly that they could be lifted into the preview.</p>
+<p>That is one run on one AI. None has had a full test across AI models, so treat what they say as one reader's view.</p>
 <h2>The family</h2>
 <p>The app is built on Draft Desk, from <a href="https://markbeachill.github.io/tutorprompts/">TutorPrompts</a>, which helps students with academic writing. <a href="https://markbeachill.github.io/reflectivewriter/">Reflective Writer</a> is for reflective reports and <a href="https://markbeachill.github.io/writing-doctor/">Writing Doctor</a> is for work writing. <a href="https://markbeachill.github.io/tutorprompts/family/">Compare the tools in the family</a>.</p>
 <h2>What has changed</h2>
-<p><strong>22 December 2026.</strong> The app arrived. It is now version {VERSION}, which explains the ways to use AI and which to choose. The four prompts now come as one library with a menu, with their wording unchanged. The design notes and papers moved to Research, and old links still lead to them.</p>
+<p><strong>22 December 2026.</strong> Each tool now has an example from a real chat. The app arrived. It is now version {VERSION}, which explains the ways to use AI and which to choose. The four prompts now come as one library with a menu, with their wording unchanged. The design notes and papers moved to Research, and old links still lead to them.</p>
 <p><strong>June 2026.</strong> The first four tools and their design notes.</p>""")
 
     # Old addresses.
