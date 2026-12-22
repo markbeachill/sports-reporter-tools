@@ -1,0 +1,20 @@
+{
+  "name": "sports-reporter",
+  "layouts": {
+    "custom": {
+      "header": "pack-sections/start.md",
+      "sections": [
+        "shared/01-global-rules.md",
+        "shared/05-help-system.md",
+        "pack-sections/menu.md"
+      ],
+      "approved": [
+        "sports-reporter:match-report-analyser",
+        "sports-reporter:match-report-coach",
+        "sports-reporter:match-preview-analyser-sr3",
+        "sports-reporter:feature-analysis-tool"
+      ]
+    }
+  },
+  "imports": {}
+}

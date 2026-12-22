@@ -1,0 +1,102 @@
+{
+  "builder": "1.0.0",
+  "recipe": {
+    "schema_version": 1,
+    "id": "sports-reporter",
+    "profile": "sports-reporter",
+    "kind": "custom",
+    "include_tools": [
+      "SR1",
+      "SR2",
+      "SR3",
+      "SR4"
+    ]
+  },
+  "releases": {
+    "sports-reporter": "1.0"
+  },
+  "blocks": [
+    {
+      "source": "sports-reporter:tools/match-report-analyser.md",
+      "sha256": "7155c188c1cc7475d87a46c644a8d7b275ab1e392049923ee335db7d0970d811"
+    },
+    {
+      "source": "sports-reporter:tools/match-report-coach.md",
+      "sha256": "49e3e279cc39b0141d8b1e563a37fa3ed58b61d68a7603389c624b6af7da939a"
+    },
+    {
+      "source": "sports-reporter:tools/match-preview-analyser-sr3.md",
+      "sha256": "7c3b3eb41567b69a86cf97774191efd75270f16657baa327ad3098aa03cb7053"
+    },
+    {
+      "source": "sports-reporter:tools/feature-analysis-tool.md",
+      "sha256": "822186101efa62972c1722378b3ff797d2e8780b749ac7f90dddfe03e1e329b5"
+    },
+    {
+      "source": "sports-reporter:pack-sections/start.md",
+      "sha256": "b50554830fdebcb9e5401378ad21f87179c8b6200a5ac986b9a1877e92ec64bb"
+    },
+    {
+      "source": "sports-reporter:shared/01-global-rules.md",
+      "sha256": "2503c99e10e9ea2cab7ed6bf4edf91975fcbab635bc06aa9d04a99e8a9d69cda"
+    },
+    {
+      "source": "sports-reporter:shared/05-help-system.md",
+      "sha256": "50a98b29f3617ff102ce00e315f65ecf7d849e8df1b2819b3bd96c173408a80f"
+    },
+    {
+      "source": "sports-reporter:pack-sections/menu.md",
+      "sha256": "2616f01e915919c5fa0f6089f962036511e3a7503cf076af5860cfd06949df7a"
+    },
+    {
+      "selected": "tools/match-report-analyser.md",
+      "adapted_sha256": "7155c188c1cc7475d87a46c644a8d7b275ab1e392049923ee335db7d0970d811"
+    },
+    {
+      "selected": "tools/match-report-coach.md",
+      "adapted_sha256": "49e3e279cc39b0141d8b1e563a37fa3ed58b61d68a7603389c624b6af7da939a"
+    },
+    {
+      "selected": "tools/match-preview-analyser-sr3.md",
+      "adapted_sha256": "7c3b3eb41567b69a86cf97774191efd75270f16657baa327ad3098aa03cb7053"
+    },
+    {
+      "selected": "tools/feature-analysis-tool.md",
+      "adapted_sha256": "822186101efa62972c1722378b3ff797d2e8780b749ac7f90dddfe03e1e329b5"
+    }
+  ],
+  "selected": [
+    "sports-reporter:match-report-analyser",
+    "sports-reporter:match-report-coach",
+    "sports-reporter:match-preview-analyser-sr3",
+    "sports-reporter:feature-analysis-tool"
+  ],
+  "sha256": "83b7382f377aff88d7bb2b43db89449ea70e8db8868f250efa9477c31e2911ef",
+  "fields": [],
+  "downloads": [
+    {
+      "code": "SR1",
+      "title": "Match Report Analyser",
+      "file": "single-tools/sr1_match_report_analyser.md",
+      "sha256": "7155c188c1cc7475d87a46c644a8d7b275ab1e392049923ee335db7d0970d811"
+    },
+    {
+      "code": "SR2",
+      "title": "Match Report Coach (beginner route)",
+      "file": "single-tools/sr2_match_report_coach.md",
+      "sha256": "49e3e279cc39b0141d8b1e563a37fa3ed58b61d68a7603389c624b6af7da939a"
+    },
+    {
+      "code": "SR3",
+      "title": "Match Preview Analyser",
+      "file": "single-tools/sr3_match_preview_analyser.md",
+      "sha256": "7c3b3eb41567b69a86cf97774191efd75270f16657baa327ad3098aa03cb7053"
+    },
+    {
+      "code": "SR4",
+      "title": "Feature Analysis Tool",
+      "file": "single-tools/sr4_feature_analysis_tool.md",
+      "sha256": "822186101efa62972c1722378b3ff797d2e8780b749ac7f90dddfe03e1e329b5"
+    }
+  ]
+}
