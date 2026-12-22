@@ -89,7 +89,7 @@ def page(path, title, description, body, scripts=(), hero=False):
 <main id="main">
 {main}
 </main>
-<footer><div class="wrap">Sports Reporter Tools by Mark Beachill. From the same family as <a href="https://markbeachill.github.io/tutorprompts/">TutorPrompts</a>, <a href="https://markbeachill.github.io/reflectivewriter/">Reflective Writer</a> and <a href="https://markbeachill.github.io/writing-doctor/">Writing Doctor</a>. <a href="https://markbeachill.github.io/tutorprompts/family/">Compare them</a> <a href="{REPO}">Source on GitHub</a></div></footer>
+<footer><div class="wrap">Sports Reporter Tools by Mark Beachill. From the same family as <a href="https://markbeachill.github.io/tutorprompts/">TutorPrompts</a>, <a href="https://markbeachill.github.io/reflectivewriter/">Reflective Writer</a> and <a href="https://markbeachill.github.io/writing-doctor/">Writing Doctor</a>. <a href="https://markbeachill.github.io/tutorprompts/family/">Compare</a> <a href="{REPO}">Source on GitHub</a></div></footer>
 {tags}</body>
 </html>
 """
