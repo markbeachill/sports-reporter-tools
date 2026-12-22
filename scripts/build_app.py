@@ -29,7 +29,8 @@ FAMILY = {"SR1": "Match reports", "SR2": "Match reports", "SR3": "Previews", "SR
 
 
 def run(*args, cwd=ROOT):
-    return subprocess.run(args, cwd=cwd, check=True, text=True, capture_output=True, encoding="utf-8").stdout.strip()
+    # Errors are not captured, so the builder can say which setting no longer matches.
+    return subprocess.run(args, cwd=cwd, check=True, text=True, stdout=subprocess.PIPE, encoding="utf-8").stdout.strip()
 
 
 def load_generator(upstream):
