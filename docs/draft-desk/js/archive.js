@@ -133,7 +133,7 @@
       if(navigator.storage?.getDirectory){
         try {
           const root=await navigator.storage.getDirectory();
-          dir=await root.getDirectoryHandle("draft-desk-backup-staging",{create:true});
+          dir=await root.getDirectoryHandle("sports-reporter-backup-staging",{create:true});
         } catch { /* private mode */ }
       }
       let file;
