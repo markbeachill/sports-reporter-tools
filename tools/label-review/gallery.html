@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203733;background:#f6f6f1;font:16px/1.45 system-ui,sans-serif}header{background:#123f3b;color:white;padding:22px 4vw;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}h1,h2,p{margin:0}h1{font:32px Georgia}header p{color:#c4e8df;font-size:14px}main{padding:18px 4vw}nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+input,select,button,textarea{font:inherit;padding:9px 13px;border:1px solid #a6bcb3;border-radius:7px;color:inherit;background:white}button{cursor:pointer}button:hover,button[aria-pressed=true]{color:white;background:#116b5c}input{min-width:240px;flex:1}header button{color:#153f38}
+#layout{display:grid;grid-template-columns:minmax(230px,23%) minmax(0,1fr);gap:20px}aside{max-height:78vh;overflow:auto}aside button{display:block;text-align:left;width:100%;margin:0 0 5px;overflow-wrap:anywhere}small{display:block;font-size:12px;letter-spacing:.04em}h2{font-size:21px}article{background:white;border:1px solid #d8e0d9;border-radius:12px;padding:18px;min-width:0;overflow-wrap:anywhere}img{display:block;width:100%;border:1px solid #dae2de;margin:6px 0 14px}a{color:#126452}.bad{color:#9c351d;background:#fff2e8}.ok{color:#086b54}textarea{width:100%;min-height:78px}details{margin:10px 0}summary{cursor:pointer}pre{white-space:pre-wrap;max-height:320px;overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:14px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #ddd;padding:10px;overflow-wrap:anywhere}th{background:#e3efe9}code{color:#7b401e}#map{overflow:auto}td button{font-size:12px;padding:4px;margin:2px}figure{margin:10px 0 0}figcaption{font-size:14px;font-weight:600}#total{margin:0 0 12px;color:#496762}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:10px}section[hidden]{display:none!important}
+@media(max-width:760px){#layout{display:block}aside{max-height:155px;margin-bottom:12px}h1{font-size:26px}}
+</style>
+<header><div><h1></h1><p id="summary"></p></div><button id="save">Export notes</button></header>
+<main><nav><a href="captures.html">Capture index</a><a href="captures.csv">CSV</a><button id="screens" aria-pressed="true">Screens</button><button id="labels" aria-pressed="false">Label map</button>
+<input id="q" type="search" placeholder="Search text, a tool code or a label key" aria-label="Search">
+<select id="filter" aria-label="Screen filter"><option value="">All screens</option><option value="failed">Failed</option><option value="changed">Changed or new</option></select></nav>
+<p id="total" role="status"></p><section id="layout"><aside></aside><article></article></section><section hidden id="map"></section></main>
+<script>
+const data=/*REPORT*/
+const $=s=>document.querySelector(s), el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text??'';return n}
+const notes={},key='review-notes-'+data.product
+try{Object.assign(notes,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+const failed=data.results.filter(r=>r.errors.length).length
+$('h1').textContent=data.title+' · Interface review'
+$('#summary').textContent=data.results.length+' screens  /  '+(data.complete?'':'RUN INCOMPLETE  /  ')+failed+' failed  /  '+Object.keys(data.prompts).length+' prompt bodies verified  /  Fictional examples'
+for(const device of new Set(data.results.map(s=>s.device)))$('#filter').add(new Option(device,device))
+let map=false,current=''
+function openScreen(r){
+ current=r.id
+ for(const button of document.querySelectorAll('aside button'))button.setAttribute('aria-pressed',String(button.dataset.id===r.id))
+ const host=$('article')
+ host.replaceChildren(el('small',r.app+' · '+r.device+' · '+r.id),el('h2',r.question))
+ const status=el('p',r.status==='Pending'?'Pending':r.errors.length?r.errors.join(' '):r.added?'New screen':r.before?(r.changed?'Image changed':'Image unchanged'):'Automated checks passed')
+ status.className=r.errors.length?'bad':'ok';host.append(status)
+ const pair=el('div');pair.className='pair'
+ for(const [label,path] of [['Before',r.before],[r.before?'After':'Open full size',r.image]])if(path){
+  const fig=el('figure'),link=el('a'),img=el('img')
+  link.href=img.src=path;link.target='_blank';link.rel='noopener';img.alt=r.id+' '+label
+  link.append(img);fig.append(el('figcaption',label),link);pair.append(fig)
+ }
+ host.append(pair)
+ const note=el('textarea');note.value=notes[r.id]||'';note.placeholder='What should change? Export notes to keep a copy.'
+ note.setAttribute('aria-label','Review notes')
+ note.oninput=()=>{notes[r.id]=note.value;try{localStorage.setItem(key,JSON.stringify(notes))}catch{}}
+ host.append(el('strong','Review notes'),note)
+ for(const [title,content] of [['Matching display labels',(r.matches||[]).join('\n')],['Page text and accessible labels',r.text],['Previous page text',r.oldText]])if(content){
+  const det=el('details');det.append(el('summary',title),el('pre',content));host.append(det)
+ }
+}
+function show(){
+ const q=$('#q').value.toLowerCase().trim(),f=$('#filter').value
+ $('#layout').hidden=map;$('#map').hidden=!map;$('#filter').hidden=map
+ $('#screens').setAttribute('aria-pressed',String(!map));$('#labels').setAttribute('aria-pressed',String(map))
+ if(map){
+  const rows=data.labels.filter(l=>JSON.stringify(l).toLowerCase().includes(q))
+  $('#total').textContent=rows.length+' resolved labels. Buttons open planned checks. Text matches can include off-screen controls. Focus wording is sent to the AI.'
+  const table=el('table'),head=table.createTHead().insertRow()
+  for(const h of ['Application / key','Wording / purpose','Source / policy','Review screens'])head.append(el('th',h))
+  const body=table.createTBody()
+  for(const l of rows){
+   const row=body.insertRow()
+   row.insertCell().append(el('small',l.app+' · '+l.library),el('code',l.key))
+   row.insertCell().append(el('strong',l.value),el('small',[l.code,l.purpose].filter(Boolean).join(' · ')))
+   const source=row.insertCell();source.append(el('small',l.source),el('b',l.policy))
+   if(l.value!==l.raw)source.append(el('div',l.raw))
+   const cell=row.insertCell()
+   for(const id of l.screens){
+    const r=data.results.find(x=>x.id===x.device+'-'+id)
+    if(!r)continue
+    const button=el('button',id);button.onclick=()=>{map=false;current=r.id;$('#q').value=$('#filter').value='';show();window.scrollTo(0,0);$('aside [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
+    cell.append(button)
+   }
+   if(!cell.children.length)cell.textContent='No mapped capture in this run'
+  }
+  $('#map').replaceChildren(table);return
+ }
+ const list=data.results.filter(r=>(!f||f===r.device||f==='failed'&&r.errors.length||f==='changed'&&(r.changed||r.added))&&JSON.stringify(r).toLowerCase().includes(q))
+ $('#total').textContent=list.length+' screens. Desktop views use the packaged interface with simulated local storage. No AI service was contacted.'
+ const menu=$('aside');menu.replaceChildren()
+ for(const r of list){
+  const button=el('button',r.name);button.dataset.id=r.id
+  button.append(el('small',r.device+' · '+r.appName+(r.errors.length?' · FAILED':r.added?' · NEW':r.changed?' · CHANGED':'')))
+  button.onclick=()=>openScreen(r);menu.append(button)
+ }
+ if(list.length)openScreen(list.find(r=>r.id===current)||list[0]);else $('article').textContent='No matching screens.'
+}
+$('#q').oninput=$('#filter').onchange=show
+$('#labels').onclick=()=>{map=true;show()};$('#screens').onclick=()=>{map=false;show()}
+$('#save').onclick=()=>{const a=el('a');a.download=data.product+'-notes.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+show()
+</script></html>

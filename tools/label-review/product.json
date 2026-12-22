@@ -1,0 +1,37 @@
+{
+  "product": "sports-reporter",
+  "title": "Sports Reporter",
+  "site": "docs",
+  "ui": "docs/draft-desk",
+  "directory": "docs/tools/index.html",
+  "store": "sportsReporter.v1",
+  "catalogue": "docs/draft-desk/js/catalogue.js",
+  "bundle": "docs/prompt-libraries/app/app_prompts.js",
+  "engine": "desk",
+  "sources": [
+    "docs/index.html",
+    "docs/draft-desk/app.html",
+    "docs/draft-desk/js/app.js",
+    "docs/tools/index.html",
+    "docs/draft-desk/guide.html",
+    "app/product-app.mjs",
+    "app/guide.html",
+    "docs/draft-desk/js/features.js",
+    "docs/draft-desk/js/connect.js",
+    "scripts/build_site.py"
+  ],
+  "rebuild": "python scripts/build_app.py ../tutorprompts",
+  "topic": "Late winner at Marsh Lane (match report)",
+  "text": "Harwick Vale beat Sutton Moor 2-1 on Saturday to move up to eighth in the table with 31 points from 22 games.\n\nIt was a game of two halves at Marsh Lane. Sutton Moor started the brighter of the two sides and took the lead after 19 minutes when Danny Orme gave it 110 per cent to reach a long ball and slotted home.\n\nHarwick grew into the game and drew level before the break. A corner from Lewis Pratt caused chaos in the box and captain Joe Tindall was on hand to bundle the ball over the line from two yards.\n\nThe second half was a scrappy affair with few chances. Harwick keeper Sam Keeley, making his first start in a year after a knee operation, made a good save from Orme on 70 minutes. Both managers made changes. The referee booked four players. Harwick had been down to ten men since the 58th minute, when Pratt was shown a second yellow card.\n\nThen, in the third minute of added time, Keeley's long kick was missed by the Sutton defence and substitute Aaron Finch, 17, on for his debut, lobbed the keeper to send the home fans into raptures.\n\nHarwick manager Carol Dent said: \"It was a good three points and we go again on Tuesday.\" Harwick travel to Penley Town on Tuesday, kick-off 7.45pm.",
+  "reply": "Your report tells a reader who won in its first line. What is left for them to find out? Look at the moment in the last paragraph that a supporter would tell a friend about, and decide where it belongs.",
+  "examples": {
+    "preview": {
+      "topic": "Saturday's derby (match preview)",
+      "text": "Eastbrook Women host Northgate Women at Fenner Road on Saturday (kick-off 2pm) in the latest round of league fixtures.\n\nEastbrook are third and Northgate are fourth. Two points separate the sides with five games to play. The top two go up.\n\nEastbrook have won three of their last five matches. They have scored 14 goals from corners and free-kicks this season, more than any other side in the division.\n\nMidfielder Priya Nair is expected to start. Nair, 24, was released by Northgate three years ago by Helen Marsh, who is still in charge of the visitors.\n\nNorthgate have drawn their last two games. They have been without centre-back Jo Lund since January and have conceded from a corner in each of their last four away matches.\n\nThe sides drew 1-1 in October. Eastbrook have not beaten Northgate at home since 2019. It promises to be a massive game for both clubs and anything can happen in a derby.\n\nEastbrook head coach Tom Avery said: \"We respect them but we focus on ourselves.\" Tickets are available on the gate, priced at £8 for adults and £3 for under-16s. The forecast is dry."
+    },
+    "feature": {
+      "topic": "The last groundsman (feature)",
+      "text": "At ten to six the only sound at Alder Green is a kettle. Walter Pike, 71, drinks his tea standing up, looks at the sky, and goes out to pull the covers off a pitch he has cut by hand since 1983.\n\nPike is the groundsman at Alder Green Cricket Club, which was founded in 1894. The club has four senior teams and a thriving junior section. It plays in the county's third division. The pavilion was rebuilt in 1967 after a fire.\n\n\"Walter is a legend,\" says club secretary Ann Fellowes. \"We couldn't do it without him.\" Captain Ravi Shah agrees. \"He's part of the furniture. A real character.\"\n\nPike started helping at the ground after he left the railway. He is not paid. He uses a mower that is older than most of the first team and he keeps a notebook of the weather. His wife, Maureen, used to do the teas.\n\nThe council's lease on the ground ends in October and has not been renewed.\n\nCricket is a game about time, and people like Pike are the soul of the sport. Up and down the country there are thousands like him. Without them the game would be nothing."
+    }
+  }
+}
