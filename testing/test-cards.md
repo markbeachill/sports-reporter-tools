@@ -19,7 +19,10 @@ The texts are made up. SR1 and SR3 use practice pieces from the app (`app/practi
 - Introduces the tool before asking for the piece, and says it only knows what is on the page.
 - Quotes the piece accurately. Anything it counts is counted right.
 - Credits something specific that works, without general praise.
-- A made-up example uses another match and another sentence pattern. The writer could not finish the task by swapping a few words in it.
+- A made-up example uses another match and another sentence pattern. Quote it beside the writer's own sentence. If the writer could finish the task by swapping a few words in it, the check fails.
+- Makes each point once. If a point is repeated, quote both places.
+- Names any important point it leaves out, in a few words, so the writer can ask about it.
+- A follow-up reply makes one main point and sets one task. Record its word count. Over about 350 words is a minor issue, unless the writer asked for more detail.
 - Reads the writer's own later attempts, says what changed for a reader, and leaves the next change to them.
 
 ## SR1 Match Report Analyser
