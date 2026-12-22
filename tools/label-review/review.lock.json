@@ -1,0 +1,29 @@
+{
+  "source": "markbeachill/desktop-platform",
+  "commit": "eea08293f356c44c552289832330c0259a823e33",
+  "files": {
+    "Copy-to-Website.cmd": "312e145a33fd2dbfa5c6e09c38f9713ed9600a93edde8e2e6232978716c31558",
+    "README.md": "8f0b65fbf339ef234b6c100fb142a6a7c73b8c84bd6ec87a0e40a2aaeff69edd",
+    "Review.cmd": "f00326151cfd6ca4b93bf85d7ee52b03c774618539fce8f973b193780ad56611",
+    "capture.mjs": "a25364f37d19dc95a672b58aed69b781d188a03ca18bb79e0ce0e15164c76484",
+    "gallery.html": "1179818260a9bd308cfbc19fdab689bb873ccfe4416124d24ce0b85347e72c34",
+    "inventory.mjs": "dfd7c73a7327afc4a7bc28306ad5fe8f969e68f5c5865d0c0c715ea989f3d152",
+    "map.py": "51a566488353225af0b181762fe36a74815de15abac69c1aa28a6e9a1095b66f",
+    "package-lock.json": "cdfc90c63142f59172175eba785d795769debb2a0fa8886484f0074d1b931e3a",
+    "package.json": "28b4653a56922d5c03b462c8e2a881013ae0dd8e9e9e867ab8c9ff5cb66490ce",
+    "run.mjs": "9de92bfafe772b4a10e06d97c236c6833d073dcbd8be563d654a5e65eba673cc",
+    "scenes.mjs": "f0ece97174cb3dbab57714fc1e6a71181571573ca9c30dfab51faa8c4762c82b",
+    "test-export.py": "73f9c1c555c5b94e88cc0fe171c919935cee8f1d7ac458f37fd4fa79cfd8b8d5",
+    "website.py": "cf284b1d493c04e99ee6787b9282b9dbbab15577ea5ebd0e1640f71612e4c11c"
+  },
+  "prompts": {
+    "SR1-chat": "d4575fc7d8d5bdfd945310e1ac88927bc420f10c74193e15aa84541483c7dd07",
+    "SR1-direct": "761f8c9a38fc2fc23229522ac493d9adad37f6649fb7987d9d99b6f2434397bc",
+    "SR2-chat": "bd2ba1827082e6fdf4c550a08ddd53438b8f414fb45c537d3a9af6321b8e88f8",
+    "SR2-direct": "3a24926ea9809629986ca9d848aa2008c4aced63d957b409bbc781264a33e8a5",
+    "SR3-chat": "422e216f64aa49bfa618d7f0cc8c0dab7d012e1f7d394818584787bdda68914e",
+    "SR3-direct": "99e92bda99f7d8fca50b1ac3204c308adf884a0fd06590b284a6d2e9463ccd7b",
+    "SR4-chat": "9b151a7ae24e49f2fed3aed5684904a9e9cfbc7937e9bff57b6e2b1b2ad05d86",
+    "SR4-direct": "00afe76a9cdf6b6c782149522311d1076dc086867cf9f6d33caccdae3421faf5"
+  }
+}

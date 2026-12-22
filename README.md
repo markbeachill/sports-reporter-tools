@@ -27,6 +27,7 @@ Part of the same family as [TutorPrompts](https://github.com/markbeachill/tutorp
 | `src/site/` | The website's stylesheet, scripts and research pages |
 | `app/` | What makes Draft Desk into Sports Reporter: names, words, colours, practice pieces, guide and version |
 | `scripts/` | The builds and their checks, with a pinned copy of the shared [prompt-platform](https://github.com/markbeachill/prompt-platform) |
+| `tools/label-review/` | Takes the pictures for [UI Review](https://markbeachill.github.io/ui-review/). See [LABELS.md](LABELS.md). |
 | `docs/` | Everything published. All of it is built, apart from `docs/img/`. |
 | `project-docs/` | Notes for maintainers, including [how the app's prompts differ from the library](project-docs/app-prompt-changes.md) |
 | `archive/` | The original prompts, design notes, papers, test log and site build |
