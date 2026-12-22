@@ -7,11 +7,11 @@ input,select,button,textarea{font:inherit;padding:9px 13px;border:1px solid #a6b
 #layout{display:grid;grid-template-columns:minmax(230px,23%) minmax(0,1fr);gap:20px}aside{max-height:78vh;overflow:auto}aside button{display:block;text-align:left;width:100%;margin:0 0 5px;overflow-wrap:anywhere}small{display:block;font-size:12px;letter-spacing:.04em}h2{font-size:21px}article{background:white;border:1px solid #d8e0d9;border-radius:12px;padding:18px;min-width:0;overflow-wrap:anywhere}img{display:block;width:100%;border:1px solid #dae2de;margin:6px 0 14px}a{color:#126452}.bad{color:#9c351d;background:#fff2e8}.ok{color:#086b54}textarea{width:100%;min-height:78px}details{margin:10px 0}summary{cursor:pointer}pre{white-space:pre-wrap;max-height:320px;overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:14px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #ddd;padding:10px;overflow-wrap:anywhere}th{background:#e3efe9}code{color:#7b401e}#map{overflow:auto}td button{font-size:12px;padding:4px;margin:2px}figure{margin:10px 0 0}figcaption{font-size:14px;font-weight:600}#total{margin:0 0 12px;color:#496762}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:10px}section[hidden]{display:none!important}
 @media(max-width:760px){#layout{display:block}aside{max-height:155px;margin-bottom:12px}h1{font-size:26px}}
 </style>
-<header><div><h1></h1><p id="summary"></p></div><button id="save">Export notes</button></header>
-<main><nav><a href="captures.html">Capture index</a><a href="captures.csv">CSV</a><button id="screens" aria-pressed="true">Screens</button><button id="labels" aria-pressed="false">Label map</button>
+<header><div><h1></h1><p id="summary"></p></div><div><button id="copy">Copy all notes</button> <button id="save">Export notes</button></div></header>
+<main><nav><a href="captures.html">Capture index</a><a href="captures.csv">CSV</a><a href="screens.txt">Plain-text list</a><button id="screens" aria-pressed="true">Screens</button><button id="labels" aria-pressed="false">Label map</button><button id="steady" aria-pressed="false">Steadiness</button><button id="sizes" aria-pressed="false">Compare sizes</button>
 <input id="q" type="search" placeholder="Search text, a tool code or a label key" aria-label="Search">
 <select id="filter" aria-label="Screen filter"><option value="">All screens</option><option value="failed">Failed</option><option value="changed">Changed or new</option></select></nav>
-<p id="total" role="status"></p><section id="layout"><aside></aside><article></article></section><section hidden id="map"></section></main>
+<p id="total" role="status"></p><section id="layout"><aside></aside><article></article></section><section hidden id="map"></section><section hidden id="steadiness"></section></main>
 <script>
 const data=/*REPORT*/
 const $=s=>document.querySelector(s), el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text??'';return n}
@@ -21,24 +21,33 @@ const failed=data.results.filter(r=>r.errors.length).length
 $('h1').textContent=data.title+' · Interface review'
 $('#summary').textContent=data.results.length+' screens  /  '+(data.complete?'':'RUN INCOMPLETE  /  ')+failed+' failed  /  '+Object.keys(data.prompts).length+' prompt bodies verified  /  Fictional examples'
 for(const device of new Set(data.results.map(s=>s.device)))$('#filter').add(new Option(device,device))
-let map=false,current=''
+const groups=[...new Set(data.results.map(r=>r.group).filter(Boolean))]
+if(groups.length)for(const group of ['Quick set',...groups])$('#filter').add(new Option(group,'group:'+group))
+if(data.extras?.includes('fictional-student.zip')){const link=el('a','Made-up drafts to restore (ZIP)');link.href='fictional-student.zip';$('#q').before(link)}
+const measured=Object.keys(data.steadiness||{})
+$('#steady').hidden=!measured.length
+$('#sizes').hidden=new Set(data.results.map(r=>r.device)).size<2
+let map=false,steady=false,compare=false,current=''
+// A note belongs to the screen, whichever size it was written under.
+const noteOf=r=>notes[r.sceneId]??notes[r.id]??''
 function openScreen(r){
  current=r.id
  for(const button of document.querySelectorAll('aside button'))button.setAttribute('aria-pressed',String(button.dataset.id===r.id))
  const host=$('article')
- host.replaceChildren(el('small',r.app+' · '+r.device+' · '+r.id),el('h2',r.question))
+ host.replaceChildren(el('small',r.app+' · '+r.device+' · '+r.id),el('h2',r.question||r.name))
  const status=el('p',r.status==='Pending'?'Pending':r.errors.length?r.errors.join(' '):r.added?'New screen':r.before?(r.changed?'Image changed':'Image unchanged'):'Automated checks passed')
  status.className=r.errors.length?'bad':'ok';host.append(status)
  const pair=el('div');pair.className='pair'
- for(const [label,path] of [['Before',r.before],[r.before?'After':'Open full size',r.image]])if(path){
+ const pictures=compare?data.results.filter(x=>x.sceneId===r.sceneId).map(x=>[x.device+' · '+x.viewport,x.image]):[['Before',r.before],[r.before?'After':'Open full size',r.image]]
+ for(const [label,path] of pictures)if(path){
   const fig=el('figure'),link=el('a'),img=el('img')
   link.href=img.src=path;link.target='_blank';link.rel='noopener';img.alt=r.id+' '+label
   link.append(img);fig.append(el('figcaption',label),link);pair.append(fig)
  }
  host.append(pair)
- const note=el('textarea');note.value=notes[r.id]||'';note.placeholder='What should change? Export notes to keep a copy.'
+ const note=el('textarea');note.value=noteOf(r);note.placeholder='What should change? Export notes to keep a copy.'
  note.setAttribute('aria-label','Review notes')
- note.oninput=()=>{notes[r.id]=note.value;try{localStorage.setItem(key,JSON.stringify(notes))}catch{}}
+ note.oninput=()=>{notes[r.sceneId]=note.value;try{localStorage.setItem(key,JSON.stringify(notes))}catch{}}
  host.append(el('strong','Review notes'),note)
  for(const [title,content] of [['Matching display labels',(r.matches||[]).join('\n')],['Page text and accessible labels',r.text],['Previous page text',r.oldText]])if(content){
   const det=el('details');det.append(el('summary',title),el('pre',content));host.append(det)
@@ -46,8 +55,20 @@ function openScreen(r){
 }
 function show(){
  const q=$('#q').value.toLowerCase().trim(),f=$('#filter').value
- $('#layout').hidden=map;$('#map').hidden=!map;$('#filter').hidden=map
- $('#screens').setAttribute('aria-pressed',String(!map));$('#labels').setAttribute('aria-pressed',String(map))
+ $('#layout').hidden=map||steady;$('#map').hidden=!map;$('#steadiness').hidden=!steady;$('#filter').hidden=map||steady
+ $('#screens').setAttribute('aria-pressed',String(!map&&!steady));$('#labels').setAttribute('aria-pressed',String(map))
+ $('#steady').setAttribute('aria-pressed',String(steady));$('#sizes').setAttribute('aria-pressed',String(compare))
+ if(steady){
+  $('#total').textContent='Anything that moves or spills over while going through every tab, the Ask steps, the Drafts page and Settings.'
+  const table=el('table'),head=table.createTHead().insertRow(),body=table.createTBody(),rows=new Map()
+  for(const h of ['Screen',...measured.map(d=>d+' · '+data.steadiness[d].size.join(' × '))])head.append(el('th',h))
+  for(const d of measured)for(const item of data.steadiness[d].items){if(!rows.has(item.id))rows.set(item.id,{title:item.title});rows.get(item.id)[d]=item}
+  for(const item of rows.values()){
+   const row=body.insertRow();row.insertCell().textContent=item.title
+   for(const d of measured){const cell=row.insertCell();cell.textContent=!item[d]?'Not measured':item[d].ok?'Steady':item[d].notes.join('; ');cell.className=item[d]?.ok?'ok':'bad'}
+  }
+  $('#steadiness').replaceChildren(table);return
+ }
  if(map){
   const rows=data.labels.filter(l=>JSON.stringify(l).toLowerCase().includes(q))
   $('#total').textContent=rows.length+' resolved labels. Buttons open planned checks. Text matches can include off-screen controls. Focus wording is sent to the AI.'
@@ -71,7 +92,7 @@ function show(){
   }
   $('#map').replaceChildren(table);return
  }
- const list=data.results.filter(r=>(!f||f===r.device||f==='failed'&&r.errors.length||f==='changed'&&(r.changed||r.added))&&JSON.stringify(r).toLowerCase().includes(q))
+ const list=data.results.filter(r=>(!f||f===r.device||f===('group:'+(r.group||'Quick set'))||f==='failed'&&r.errors.length||f==='changed'&&(r.changed||r.added))&&JSON.stringify(r).toLowerCase().includes(q))
  $('#total').textContent=list.length+' screens. Desktop views use the packaged interface with simulated local storage. No AI service was contacted.'
  const menu=$('aside');menu.replaceChildren()
  for(const r of list){
@@ -82,7 +103,22 @@ function show(){
  if(list.length)openScreen(list.find(r=>r.id===current)||list[0]);else $('article').textContent='No matching screens.'
 }
 $('#q').oninput=$('#filter').onchange=show
-$('#labels').onclick=()=>{map=true;show()};$('#screens').onclick=()=>{map=false;show()}
+$('#labels').onclick=()=>{map=true;steady=false;show()};$('#screens').onclick=()=>{map=steady=false;show()}
+$('#steady').onclick=()=>{steady=true;map=false;show()};$('#sizes').onclick=()=>{compare=!compare;map=steady=false;show()}
+// The up and down arrow keys go through the screens.
+document.onkeydown=e=>{
+ const step={ArrowUp:-1,ArrowDown:1}[e.key]
+ if(!step||map||steady||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return
+ const buttons=[...document.querySelectorAll('aside button')],next=buttons[buttons.findIndex(b=>b.dataset.id===current)+step]
+ if(next){e.preventDefault();next.click();next.scrollIntoView({block:'nearest'})}
+}
+$('#copy').onclick=async()=>{
+ const seen=new Set(),lines=[data.title+' screen review notes','']
+ for(const r of data.results)if(!seen.has(r.sceneId)&&noteOf(r).trim()){seen.add(r.sceneId);lines.push(r.name+' ('+r.sceneId+')',noteOf(r).trim(),'')}
+ try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='Copied '+seen.size}
+ catch{$('#copy').textContent='Could not copy: use Export notes'}
+ setTimeout(()=>$('#copy').textContent='Copy all notes',2500)
+}
 $('#save').onclick=()=>{const a=el('a');a.download=data.product+'-notes.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 show()
 </script></html>

@@ -1,4 +1,4 @@
-// Based on TutorPrompts tools/ui-review/scene.js. Only injected into a fresh review context.
+// Sets up the quick set's screens. Only injected into a fresh review context.
 export function seed({cfg,scene,app,dark}){
   const desktop=scene.app.endsWith('-desktop')
   if(dark)for(const key of ['draftDesk.theme','reflective.theme','sportsReporter.theme'])localStorage.setItem(key,'dark')
