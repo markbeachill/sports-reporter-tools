@@ -45,8 +45,8 @@
     { id: "history-versions", where: "Versions", name: "Versions: save, compare (and save a comparison as a web page), go back" },
     { id: "history-history", where: "Versions", name: "History: show history, view or download the AI-use record, analysis report" },
     // ── Settings ──
+    { id: "set-ai", where: "Settings", name: "How to use AI" },
     { id: "set-screen", where: "Settings", name: "Screen: light or dark, plain text or Word-like writing area" },
-    { id: "set-ai", where: "Settings", name: "How you use AI" },
     { id: "set-defaults", where: "Settings", name: "Defaults for every draft" },
     { id: "set-backup", where: "Settings", name: "Storage and backup: room used, automatic backup to a folder (desktop app)" },
     { id: "set-word", where: "Settings", name: "Word and clipboard" },

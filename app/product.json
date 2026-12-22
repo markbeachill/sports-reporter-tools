@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "released": "22 December 2026",
   "tutorprompts": {
     "repository": "markbeachill/tutorprompts",
-    "commit": "c0de4aa6c92392a1960167416de7b49e1dd4eda7"
+    "commit": "2634fc9f0a662006aeec6f00853581fafd2da720"
   }
 }

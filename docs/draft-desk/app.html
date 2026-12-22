@@ -623,33 +623,9 @@
   <div class="dd-set-body">
     <nav class="dd-set-nav" id="dd-set-nav" aria-label="Settings sections"></nav>
     <div class="dd-set-content">
-    <section class="dd-sheet-section dd-set-group" id="dd-set-screen" data-feature="set-screen">
-      <h2>Screen</h2>
-      <div class="dd-grid">
-        <label>Colours
-          <select id="dd-theme"></select>
-        </label>
-        <label>Writing area
-          <select id="dd-editor-kind">
-            <option value="plain">Plain text (shows formatting marks such as **bold**)</option>
-            <option value="word">Word-like (a trial: looks like a document)</option>
-          </select>
-        </label>
-      </div>
-      <p class="dd-small">Only changes the screen. Downloads, Word files and what is sent to the coach stay the same. Both keep the same draft, so you can switch at any time. The Word-like one shows bold, headings, lists, tables and footnotes as they look, with no marks.</p>
-    </section>
-    <section class="dd-sheet-section dd-set-group" id="dd-set-word" data-feature="set-word">
-      <h2>Word and clipboard</h2>
-      <p class="dd-small">When you paste text with formatting, such as from Word, Sports Reporter asks how to paste it. If you ticked "Don't ask again", this brings the question back.</p>
-      <button type="button" class="dd-btn dd-btn-quiet" id="dd-paste-reset">Ask again before rich paste</button>
-    </section>
-    <section class="dd-sheet-section dd-set-group" id="dd-set-diag" data-feature="set-diag">
-      <h2>Connection diagnostics</h2>
-      <p class="dd-small">Direct requests stay in Sports Reporter history. Signing in with ChatGPT does not create a chat in your sidebar. Local diagnostics include timing, provider and counts. They exclude writing, replies and keys.</p>
-      <button type="button" class="dd-btn dd-btn-quiet" id="dd-logs">View or export log</button>
-    </section>
     <section class="dd-sheet-section dd-set-group" id="dd-ai-section" data-feature="set-ai">
-      <h2>How you use AI</h2>
+      <h2>How to use AI</h2>
+      <p class="dd-ai-help"><a class="dd-btn dd-btn-small" id="dd-ai-help" href="how-to-use-ai.html" target="_blank" rel="noopener" data-icon="help" title="Opens the Sports Reporter website">Help: which should I choose?</a> <span class="dd-small">What each way does, what it costs and links to each AI service.</span></p>
       <fieldset class="dd-sub dd-ai-modes">
         <legend class="dd-sr">How Sports Reporter reaches the AI</legend>
         <label class="dd-ai-mode"><input type="radio" name="dd-ai-mode" value="paste"/> <strong>Copy and paste</strong> <span class="dd-small">(recommended) Sports Reporter copies the prompt and opens your own AI chat. You paste the reply back. Nothing is sent from Sports Reporter.</span></label>
@@ -747,6 +723,31 @@
       </div>
 
       <p class="dd-note" id="dd-ai-safety" hidden>With sign-in or an API key, Sports Reporter sends your writing and settings to that AI service, under its terms and privacy policy, and any cost is charged to your account there. These options are meant for adults, or for younger writers with a parent's or guardian's agreement. Follow your newsroom or course rules on AI use. If a request fails, you can always copy the prompt into a chat instead.</p>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-screen" data-feature="set-screen">
+      <h2>Screen</h2>
+      <div class="dd-grid">
+        <label>Colours
+          <select id="dd-theme"></select>
+        </label>
+        <label>Writing area
+          <select id="dd-editor-kind">
+            <option value="plain">Plain text (shows formatting marks such as **bold**)</option>
+            <option value="word">Word-like (a trial: looks like a document)</option>
+          </select>
+        </label>
+      </div>
+      <p class="dd-small">Only changes the screen. Downloads, Word files and what is sent to the coach stay the same. Both keep the same draft, so you can switch at any time. The Word-like one shows bold, headings, lists, tables and footnotes as they look, with no marks.</p>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-word" data-feature="set-word">
+      <h2>Word and clipboard</h2>
+      <p class="dd-small">When you paste text with formatting, such as from Word, Sports Reporter asks how to paste it. If you ticked "Don't ask again", this brings the question back.</p>
+      <button type="button" class="dd-btn dd-btn-quiet" id="dd-paste-reset">Ask again before rich paste</button>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-diag" data-feature="set-diag">
+      <h2>Connection diagnostics</h2>
+      <p class="dd-small">Direct requests stay in Sports Reporter history. Signing in with ChatGPT does not create a chat in your sidebar. Local diagnostics include timing, provider and counts. They exclude writing, replies and keys.</p>
+      <button type="button" class="dd-btn dd-btn-quiet" id="dd-logs">View or export log</button>
     </section>
     <section class="dd-sheet-section dd-set-group" id="dd-set-defaults" data-feature="set-defaults">
       <h2>Defaults for every draft</h2>

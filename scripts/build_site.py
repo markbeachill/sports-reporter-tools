@@ -191,7 +191,7 @@ def pages():
 <p class="row"><a class="btn" href="../draft-desk/app.html">Open Sports Reporter</a> <a class="btn alt" href="../draft-desk/app.html#practice">Try a practice piece</a> <a href="../draft-desk/guide.html">Read the guide</a></p>
 <figure class="wide"><img src="../img/app-feedback.png" width="1366" height="820" alt="The app with a made-up match report on the left and the coach's feedback on the right."><figcaption>Feedback beside the draft. The report is made up.</figcaption></figure>
 <h2>What it does</h2>
-<ul><li>Builds the prompt for the tool you choose, with your piece in it. You paste it into your own AI chat, or let the app send it if you sign in or add your own key in Settings.</li>
+<ul><li>Builds the prompt for the tool you choose, with your piece in it. You paste it into your own AI chat, or let the app send it if you sign in or add your own key in Settings. <a href="../draft-desk/how-to-use-ai.html">Which should I choose?</a></li>
 <li>Keeps each reply with the version of the draft it was about.</li>
 <li>Saves versions, compares them and lets you go back.</li>
 <li>Opens and downloads Word files.</li>
@@ -241,7 +241,7 @@ def pages():
 <h2>The family</h2>
 <p>The app is built on Draft Desk, from <a href="https://markbeachill.github.io/tutorprompts/">TutorPrompts</a>, which helps students with academic writing. <a href="https://markbeachill.github.io/reflectivewriter/">Reflective Writer</a> is for reflective reports and <a href="https://markbeachill.github.io/writing-doctor/">Writing Doctor</a> is for work writing.</p>
 <h2>What has changed</h2>
-<p><strong>22 December 2026.</strong> The app arrived (version {VERSION}). The four prompts now come as one library with a menu, with their wording unchanged. The design notes and papers moved to Research, and old links still lead to them.</p>
+<p><strong>22 December 2026.</strong> The app arrived. It is now version {VERSION}, which explains the ways to use AI and which to choose. The four prompts now come as one library with a menu, with their wording unchanged. The design notes and papers moved to Research, and old links still lead to them.</p>
 <p><strong>June 2026.</strong> The first four tools and their design notes.</p>""")
 
     # Old addresses.
@@ -264,8 +264,8 @@ def broken_links(out):
     """Local links and # targets on every page, including the app's guide."""
     bad = []
     texts = {k: v for k, v in out.items() if k.endswith(".html")}
-    guide = DOCS / "draft-desk/guide.html"
-    texts["draft-desk/guide.html"] = guide.read_text(encoding="utf-8")
+    for name in ("draft-desk/guide.html", "draft-desk/how-to-use-ai.html"):
+        texts[name] = (DOCS / name).read_text(encoding="utf-8")
     for name, text in texts.items():
         for link in re.findall(r'(?:href|src|data-copy|data-app)="([^"]+)"', text):
             url = urlparse(link)

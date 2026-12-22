@@ -611,7 +611,8 @@ textarea.dd-ed-box, .dd-ed-ctx {
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 
-/* How you use AI (Settings) */
+/* How to use AI (Settings) */
+.dd-ai-help { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 10px; }
 .dd-ai-modes { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
 .dd-ai-mode { display: block; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; margin: 0 !important; }
 .dd-ai-mode:has(input:checked) { border-color: var(--accent); background: var(--soft); }

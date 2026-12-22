@@ -1,4 +1,4 @@
-/* Draft Desk: the "How you use AI" settings and the connection to an AI service.
+/* Draft Desk: the "How to use AI" settings and the connection to an AI service.
    Loaded in the browser as window.DraftDeskConnect; app.js creates one with create().
 
    - Copy and paste (default) needs nothing here but the chosen chat app.
