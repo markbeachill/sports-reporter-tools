@@ -1,20 +1,21 @@
 {
   "source": "markbeachill/desktop-platform",
-  "commit": "eea08293f356c44c552289832330c0259a823e33",
+  "commit": "4164b99db88612da1913a63253c22c4d4619eac9",
   "files": {
-    "Copy-to-Website.cmd": "312e145a33fd2dbfa5c6e09c38f9713ed9600a93edde8e2e6232978716c31558",
-    "README.md": "8f0b65fbf339ef234b6c100fb142a6a7c73b8c84bd6ec87a0e40a2aaeff69edd",
-    "Review.cmd": "f00326151cfd6ca4b93bf85d7ee52b03c774618539fce8f973b193780ad56611",
-    "capture.mjs": "a25364f37d19dc95a672b58aed69b781d188a03ca18bb79e0ce0e15164c76484",
-    "gallery.html": "1179818260a9bd308cfbc19fdab689bb873ccfe4416124d24ce0b85347e72c34",
-    "inventory.mjs": "dfd7c73a7327afc4a7bc28306ad5fe8f969e68f5c5865d0c0c715ea989f3d152",
-    "map.py": "51a566488353225af0b181762fe36a74815de15abac69c1aa28a6e9a1095b66f",
+    "Copy-to-Website.cmd": "fde1c1fb30e34e8f8f4855e4cb64e62adac3c4905a1fb98679bb132824168016",
+    "README.md": "169a892925e42bd2472f9e3dee8dcd1300158e462861be0cb7fa4b043e848368",
+    "Review.cmd": "362f12943f03e293c76c53fbbbdd57629429be567c9d421cde4107898cf7f08b",
+    "capture.mjs": "e8a166f7f9146661ba73c058544cf1689df5b1550530e3a6a4c56aa60e6aded9",
+    "gallery.html": "008647c1bb046296dd8ad56138fb90e99067e881587344b251de2c94acc636c7",
+    "inventory.mjs": "7263ab77e21c0149567045daac7e44025d74f8a59e1a7fb552e26ecf4466b423",
+    "map.py": "ee7ac9547cdbe3fd80c015ae9cce5b842fa0234d7572a004a7e64bc1870ef051",
     "package-lock.json": "cdfc90c63142f59172175eba785d795769debb2a0fa8886484f0074d1b931e3a",
     "package.json": "28b4653a56922d5c03b462c8e2a881013ae0dd8e9e9e867ab8c9ff5cb66490ce",
-    "run.mjs": "9de92bfafe772b4a10e06d97c236c6833d073dcbd8be563d654a5e65eba673cc",
-    "scenes.mjs": "f0ece97174cb3dbab57714fc1e6a71181571573ca9c30dfab51faa8c4762c82b",
-    "test-export.py": "73f9c1c555c5b94e88cc0fe171c919935cee8f1d7ac458f37fd4fa79cfd8b8d5",
-    "website.py": "cf284b1d493c04e99ee6787b9282b9dbbab15577ea5ebd0e1640f71612e4c11c"
+    "run.mjs": "c2076697be5dff367b0aec7ce69b8b7a9e2d245f531b3c29b2ad0a6d05d4aa26",
+    "scenes.mjs": "fbe8f6320d64348ceb4f70474d7906860fdcd3bdd5ba847e19814e2a732cbece",
+    "screen-list.mjs": "29239de395ccd052d5a4d16f6e9540eaf43222bf066e1773b434f28d899a6783",
+    "test-export.py": "0d2363f2c121aaf6d539f0ab99c60ae1ace0db9bdd1d5f4902dce28ae9b08fbd",
+    "website.py": "ceb870534ef1f6c582c3b4c6e2a696893b63668859ae054f061a179d55177c7a"
   },
   "prompts": {
     "SR1-chat": "d4575fc7d8d5bdfd945310e1ac88927bc420f10c74193e15aa84541483c7dd07",

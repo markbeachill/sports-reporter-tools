@@ -8,6 +8,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if "%~1"=="" start "" "Label review\website\ui-review"
 popd
 exit /b 0

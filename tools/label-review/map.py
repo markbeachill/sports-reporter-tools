@@ -57,6 +57,11 @@ else:
             add(step+'-'+k,desktop,step,question,k)
     add('settings',desktop,'settings','Do the document options suit this audience?')
 
+if cfg.get('detail'):
+    for key,entry in json.loads(read(cfg['detail']+'/catalog.json')).items():
+        add(key.lower(),web,'detail',entry[4] if len(entry)>4 else '')
+        scenes[-1].update(group=entry[0],name=key+' '+entry[1])
+
 def hashes():
     if journal:
         return {k:digest(v['text']) for k,v in assigned(cfg['bundle'],'templates').items()}
@@ -77,7 +82,7 @@ def trace(a,key):
             'open-app':['home'],'continue-app':['card'],'select-text':['transfer'],
             'library-name':['home','settings'],'about-app':['settings'],'ai-role':['feedback','reply']}
     def relevant(s):
-        if s['app']!=a: return False
+        if s['app']!=a or s['step']=='detail': return False
         if not k: return key=='app-name' or s['step'] in stages.get(key,[])
         if s['step']=='guide': return doctor and k in ('mistakes','tone','wordiness','practice') and parts[-1]=='title'
         if s['step']=='directory': return True
@@ -113,6 +118,8 @@ def rows():
 def source_id():
     # Hash display sources and fixtures independently of the prompt-body lock.
     paths={root/path for path in cfg['sources']}|{here/'product.json',root/cfg['catalogue']}
+    if cfg.get('detail'):
+        paths.update(p for p in (root/cfg['detail']).iterdir() if p.is_file())
     for folder in (root/cfg['ui'],root/cfg['ui']/'js',root/cfg['ui']/'css',root/cfg['site']):
         for pattern in ('*.css','*.js','*.html'):
             paths.update(folder.glob(pattern))

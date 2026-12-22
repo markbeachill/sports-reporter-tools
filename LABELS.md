@@ -6,6 +6,6 @@
 
 ## See the screens
 
-`Review-UI.cmd` takes pictures of the website and app with made-up pieces. `Copy-to-Website.cmd` prepares the gallery shown on [UI Review](https://markbeachill.github.io/ui-review/). Nothing is published unless you add `--github` and type PUBLISH. See [the review guide](tools/label-review/README.md).
+`Review-UI.cmd` takes pictures of the website and app with made-up pieces. `Copy-to-Website.cmd` prepares the gallery shown on [UI Review](https://markbeachill.github.io/ui-review/). It asks at the end, and nothing is published unless you type PUBLISH. To see the published screens without running anything, read [screens.txt](https://markbeachill.github.io/ui-review/ui-review/sports-reporter/screens.txt). See [the review guide](tools/label-review/README.md).
 
 `tools/label-review` is a pinned copy from desktop-platform, apart from `product.json` and `review.lock.json`. The lock also records the app's prompts. After an approved prompt change, update their checksums there, or the review will stop.

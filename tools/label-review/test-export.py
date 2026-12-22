@@ -15,7 +15,10 @@ assert all(r['Screen name'] and r['Status']=='Passed' and (local/r['Image']).is_
 with tempfile.TemporaryDirectory() as folder:
     site=Path(folder)
     target=copy_site(local,site)
-    expected={'index.html','gallery-files.json'}|{r['Image'] for r in rows}
+    detailed={s['id'] for s in report['results'] if s['step']=='detail' and s['device']!='laptop'}
+    expected={'index.html','gallery-files.json','screens.txt'}|{r['Image'] for r in rows if r['Capture ID'] not in detailed}
+    words=(target/'screens.txt').read_text(encoding='utf8')
+    assert all(p in words for p in expected if p.endswith('.png'))
     assert {p.name for p in target.iterdir()}==expected
     original=(target/'index.html').read_bytes()
     def reject(source):

@@ -19,9 +19,9 @@ function record(text,error=false){
 }
 record('Run '+run+' | Node '+process.version+' | '+process.platform+' | '+args.join(' '))
 record('Log '+log)
-function execute(exe,argv){
+function execute(exe,argv,stdin='ignore'){
   return new Promise((ok,fail)=>{
-    const child=spawn(exe,argv,{cwd:root,env:{...process.env,REVIEW_RUN:run},stdio:['ignore','pipe','pipe']})
+    const child=spawn(exe,argv,{cwd:root,env:{...process.env,REVIEW_RUN:run},stdio:[stdin,'pipe','pipe']})
     for(const stream of [child.stdout,child.stderr])
       createInterface({input:stream}).on('line',s=>record(s,stream===child.stderr))
     child.on('error',fail)
@@ -35,13 +35,13 @@ try{
     const cfg=JSON.parse(readFileSync(join(here,'product.json'),'utf8'))
     if(cfg.engine==='journal')await execute(python,['desktop/prepare.py'])
     await execute(python,[join(here,'map.py'),'--check'])
-    if(!existsSync(join(here,'node_modules/playwright-core/package.json'))){
-      const install=['ci','--prefix','tools/label-review','--ignore-scripts','--no-audit','--no-fund']
-      if(process.platform==='win32')await execute('cmd.exe',['/d','/c','npm',...install])
-      else await execute('npm',install)
-    }
   }
-  if(args[0]==='--copy')await execute(python,[join(here,'website.py'),...args.slice(1)])
+  if(!args.includes('--copy')&&!args.includes('--check')&&!existsSync(join(here,'node_modules/playwright-core/package.json'))){
+    const install=['ci','--prefix','tools/label-review','--ignore-scripts','--no-audit','--no-fund']
+    if(process.platform==='win32')await execute('cmd.exe',['/d','/c','npm',...install])
+    else await execute('npm',install)
+  }
+  if(args[0]==='--copy')await execute(python,[join(here,'website.py'),...args.slice(1)],'inherit') // It asks before publishing.
   else await execute(process.execPath,[join(here,'capture.mjs'),...args])
   record('PASS '+run)
 }catch(e){

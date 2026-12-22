@@ -11,5 +11,6 @@ Read README.md first.
 - The app never puts AI text into the writer's piece.
 - For a new prompt release, change `release.yml`. Leave earlier `docs/prompt-libraries/v…/` folders as they are.
 - `scripts/prompt_engine.py`, `compose.py` and `test_prompt_engine.py` are pinned copies. Change them in prompt-platform, then run its `vendor.py --install` on this repository.
+- To see the current screens cheaply, read https://markbeachill.github.io/ui-review/ui-review/sports-reporter/screens.txt.
 - Read `LABELS.md` before changing names or labels, or the screen review in `tools/label-review` (a pinned copy: change it in desktop-platform).
 - `archive/` is history. Don't edit it or build from it.
