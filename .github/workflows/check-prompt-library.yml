@@ -16,3 +16,4 @@ jobs:
       - run: python scripts/build_prompt_libraries.py --check
       - run: python scripts/test_library.py
       - run: python scripts/test_prompt_engine.py
+      - run: python scripts/build_site.py --check

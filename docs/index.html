@@ -1,80 +1,43 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A library of AI analysis and tutoring tools for sports writing, with the design notes and papers behind them.">
-<title>Sports Reporter Tools · Sports Reporter Tools</title>
-<link rel="stylesheet" href="styles.css">
+<title>Sports Reporter Tools: see your piece as a reader does</title>
+<meta name="description" content="Four AI tools that show sports writers how a match report, preview or feature works on a reader. They analyse and teach. You write.">
+<link rel="icon" href="draft-desk/css/sports.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="index.html"><span class="brand-mark">SR</span><span class="brand-text">Sports Reporter Tools</span></a>
-    <div class="topbar-actions">
-      <a class="btn-ghost" href="https://github.com/markbeachill/sports-reporter-tools/archive/refs/heads/main.zip">Download ZIP</a>
-      <a class="btn-ghost" href="https://github.com/markbeachill/sports-reporter-tools">GitHub</a>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">◐</button>
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
-    </div>
-  </div>
-</header>
-<div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <nav class="sidebar-nav" aria-label="Documentation">
-<a class="nav-home" href="index.html">Overview</a>
-<div class="nav-group"><div class="nav-group-title">Tools</div>
-<a class="nav-link" href="sr1-match-report-analyser.html">Match Report Analyser — SR1</a>
-<a class="nav-link" href="sr2-match-report-coach.html">Match Report Coach (beginner route) — SR2</a>
-<a class="nav-link" href="sr3-match-preview-analyser.html">Match Preview Analyser — SR3</a>
-<a class="nav-link" href="sr4-feature-analysis-tool.html">Feature Analysis Tool — SR4</a>
-</div>
-<div class="nav-group"><div class="nav-group-title">Design notes</div>
-<a class="nav-link" href="srd-01-tutor-design-rationale.html">Writing Tutor: Design Rationale — SRD-01</a>
-<a class="nav-link" href="srd-02-readers-journey.html">The Reader&#x27;s Journey — SRD-02</a>
-<a class="nav-link" href="srd-03-important-because-it-isnt.html">Important Because It Isn&#x27;t — SRD-03</a>
-<a class="nav-link" href="srd-04-voice.html">Voice — SRD-04</a>
-<a class="nav-link" href="srd-05-teaching-not-coaching.html">Teaching, Not Coaching — SRD-05</a>
-<a class="nav-link" href="srd-06-preview-and-social-currency.html">The Preview &amp; Social Currency — SRD-06</a>
-</div>
-<div class="nav-group"><div class="nav-group-title">Evidence</div>
-<a class="nav-link" href="sre-01-sr1-test-log.html">SR1 Match Report Analyser: Test Log — SRE-01</a>
-</div>
-<div class="nav-group"><div class="nav-group-title">Papers</div>
-<a class="nav-link" href="srp-01-paper-skeleton.html">Important Because It Isn&#x27;t: Paper Skeleton — SRP-01</a>
-<a class="nav-link" href="srp-02-previewing-the-unplayed-match.html">Previewing the Unplayed Match — SRP-02</a>
-</div>
-<div class="nav-group"><div class="nav-group-title">Testing</div><a class="nav-link nav-external" href="https://github.com/markbeachill/sports-reporter-tools/tree/main/archive/2026-06/source/benchmark">Benchmark protocol ↗</a></div>
-</nav>
-  </aside>
-  <main class="content">
-    <article class="doc">
-      <h1>Sports Reporter Tools</h1>
-      
-      
-    <p class="lead">A small toolkit and research archive for AI-supported sports-journalism teaching. The aim is not to make AI write sports journalism for students, but to help writers see how their writing works on a reader.</p>
-    <p>The <strong>tools</strong> (SR1–SR4) are copiable prompts: take one, paste it into an AI assistant, and give it a match report, preview or feature to analyse. The supporting documents are organised in four streams — <strong>SR</strong> tools, <strong>SRD</strong> design notes, <strong>SRE</strong> evidence, and <strong>SRP</strong> papers — keeping practical tools, design rationale, test evidence and publishable drafts separate while preserving the development sequence.</p>
-    <div class="prompt-bar" style="margin-top:1.5rem">
-      <div class="prompt-bar-text"><strong>New here?</strong> Start with <a href="sr1-match-report-analyser.html">Match Report Analyser (SR1)</a>, or the beginner route <a href="sr2-match-report-coach.html">Match Report Coach (SR2)</a>. New in this version: the <a href="sr4-feature-analysis-tool.html">Feature Analysis Tool (SR4)</a>.</div>
-    </div>
-    <section class="group"><h2 id="tools"><a class="anchor" href="#tools">#</a>Tools</h2><p class="group-intro">The runnable prompts (SR1–SR4). Each one is self-contained — copy it, paste it into an AI assistant, and paste in a match report, preview or feature.</p><div class="card-grid"><a class="card" href="sr1-match-report-analyser.html"><span class="card-title">Match Report Analyser — SR1</span><span class="card-go">→</span></a><a class="card" href="sr2-match-report-coach.html"><span class="card-title">Match Report Coach (beginner route) — SR2</span><span class="card-go">→</span></a><a class="card" href="sr3-match-preview-analyser.html"><span class="card-title">Match Preview Analyser — SR3</span><span class="card-go">→</span></a><a class="card" href="sr4-feature-analysis-tool.html"><span class="card-title">Feature Analysis Tool — SR4</span><span class="card-go">→</span></a></div></section><section class="group"><h2 id="design-notes"><a class="anchor" href="#design-notes">#</a>Design notes</h2><p class="group-intro">The SRD series — the design rationale and conceptual spine that shaped each analytical move the tools make.</p><div class="card-grid"><a class="card" href="srd-01-tutor-design-rationale.html"><span class="card-title">Writing Tutor: Design Rationale — SRD-01</span><span class="card-go">→</span></a><a class="card" href="srd-02-readers-journey.html"><span class="card-title">The Reader&#x27;s Journey — SRD-02</span><span class="card-go">→</span></a><a class="card" href="srd-03-important-because-it-isnt.html"><span class="card-title">Important Because It Isn&#x27;t — SRD-03</span><span class="card-go">→</span></a><a class="card" href="srd-04-voice.html"><span class="card-title">Voice — SRD-04</span><span class="card-go">→</span></a><a class="card" href="srd-05-teaching-not-coaching.html"><span class="card-title">Teaching, Not Coaching — SRD-05</span><span class="card-go">→</span></a><a class="card" href="srd-06-preview-and-social-currency.html"><span class="card-title">The Preview &amp; Social Currency — SRD-06</span><span class="card-go">→</span></a></div></section><section class="group"><h2 id="evidence"><a class="anchor" href="#evidence">#</a>Evidence</h2><p class="group-intro">The SRE series — validation and test logs recording what was run and what was found.</p><div class="card-grid"><a class="card" href="sre-01-sr1-test-log.html"><span class="card-title">SR1 Match Report Analyser: Test Log — SRE-01</span><span class="card-go">→</span></a></div></section><section class="group"><h2 id="papers"><a class="anchor" href="#papers">#</a>Papers</h2><p class="group-intro">The SRP series — working papers and article skeletons: the model, how it was built, and how it was tested against real writing.</p><div class="card-grid"><a class="card" href="srp-01-paper-skeleton.html"><span class="card-title">Important Because It Isn&#x27;t: Paper Skeleton — SRP-01</span><span class="card-go">→</span></a><a class="card" href="srp-02-previewing-the-unplayed-match.html"><span class="card-title">Previewing the Unplayed Match — SRP-02</span><span class="card-go">→</span></a></div></section>
-    <section class="group"><h2 id="benchmark"><a class="anchor" href="#benchmark">#</a>Benchmark</h2>
-      <p class="group-intro">The project includes a reproducible-testing protocol — a scoring rubric, case and run-log templates, and a model-comparison matrix — for validating tool runs across models. It is a working scaffold for contributors and lives in the repository rather than as library pages.</p>
-      <div class="card-grid"><a class="card" href="https://github.com/markbeachill/sports-reporter-tools/tree/main/archive/2026-06/source/benchmark"><span class="card-title">Benchmark protocol & templates on GitHub</span><span class="card-go">↗</span></a></div>
-    </section>
-    
-    </article>
-  </main>
-  <aside class="toc-col">
-    <div class="toc"><div class="toc-title">On this page</div><ul>
-<li class="toc-l2"><a href="#tools">Tools</a></li>
-<li class="toc-l2"><a href="#design-notes">Design notes</a></li>
-<li class="toc-l2"><a href="#evidence">Evidence</a></li>
-<li class="toc-l2"><a href="#papers">Papers</a></li>
-<li class="toc-l2"><a href="#benchmark">Benchmark</a></li>
-</ul></div>
-  </aside>
-</div>
-<script src="app.js"></script>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site"><div class="wrap"><a class="brand" href="./"><img src="draft-desk/css/sports.svg" width="32" height="32" alt="">Sports Reporter Tools</a><nav class="main" aria-label="Main"><a href="tools/">Tools</a><a href="how-to/">How to use</a><a href="app/">App</a><a href="downloads/">Downloads</a><a href="research/">Research</a><a href="about/">About</a></nav></div></header>
+<main id="main">
+<section class="hero"><div class="wrap"><div>
+<h1>See your piece as a reader does</h1>
+<p class="lead">Four AI tools that show you what a match report, preview or feature does to the person reading it: where it grips, where it loses them, and why.</p>
+<p class="lead">They ask questions and teach. Every word of the piece stays yours.</p>
+</div><form class="dd-pastebox" data-dd-pastebox data-app="draft-desk/app.html">
+<label for="paste">Paste your match report, preview or feature</label>
+<textarea id="paste"></textarea>
+<label for="pick">What is it?</label>
+<select id="pick"></select>
+<p class="row"><button class="btn" type="submit">Open in Sports Reporter</button> <span class="dd-pastebox-msg" data-dd-pastebox-msg role="status"></span></p>
+<p class="small">Your piece stays in this browser. Nothing is sent until you choose to send it to an AI.</p>
+</form></div></section>
+<section><div class="wrap"><h2>Four tools, one piece at a time</h2>
+<ul class="tools"><li><h3><span class="code">SR1</span> <a href="tools/#sr1">Match Report Analyser</a></h3><p>See what a reader learns, what they are given to care about and how hard the words work.</p></li><li><h3><span class="code">SR2</span> <a href="tools/#sr2">Match Report Coach</a></h3><p>Newer to match reports? Learn one move that would make yours stronger.</p></li><li><h3><span class="code">SR3</span> <a href="tools/#sr3">Match Preview Analyser</a></h3><p>See whether your preview gives a reader reasons to care before the match.</p></li><li><h3><span class="code">SR4</span> <a href="tools/#sr4">Feature Analysis Tool</a></h3><p>See how your feature carries a reader from curiosity to meaning.</p></li></ul></div></section>
+<section><div class="wrap"><h2>Three ways to use them</h2>
+<table><tbody>
+<tr><th scope="row">In the app</th><td>Write, ask and revise in one place, with the feedback beside your draft. It opens in your browser and uses your own AI chat. <a href="app/">See the app</a></td></tr>
+<tr><th scope="row">As a library</th><td>Upload one file to an AI chat and choose a tool from the menu. <a href="downloads/">Download the library</a></td></tr>
+<tr><th scope="row">One tool</th><td>Copy a single prompt into any AI chat. <a href="tools/">Copy a prompt</a></td></tr>
+</tbody></table></div></section>
+<section><div class="wrap"><h2>What they will not do</h2>
+<p>They do not write or polish your piece, check facts or results, or tell you which angle was right. They read only what is on the page, so they cannot know a club's history or last week's score unless you wrote it down. AI makes mistakes, so weigh what it says against your own reading.</p>
+<p>The ideas behind the tools, the trial runs and the working papers are in <a href="research/">Research</a>.</p></div></section>
+</main>
+<footer><div class="wrap">Sports Reporter Tools by Mark Beachill. From the same family as <a href="https://markbeachill.github.io/tutorprompts/">TutorPrompts</a>, <a href="https://markbeachill.github.io/reflectivewriter/">Reflective Writer</a> and <a href="https://markbeachill.github.io/writing-doctor/">Writing Doctor</a>. <a href="https://github.com/markbeachill/sports-reporter-tools">Source on GitHub</a></div></footer>
+<script src="draft-desk/js/handoff.js"></script>
+<script src="draft-desk/js/pastebox.js"></script>
 </body>
 </html>

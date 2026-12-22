@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sports Reporter app | Sports Reporter Tools</title>
+<meta name="description" content="Write your match report, preview or feature, ask an AI coach how it works on a reader, and revise with the feedback beside your draft.">
+<link rel="icon" href="../draft-desk/css/sports.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="site"><div class="wrap"><a class="brand" href="../"><img src="../draft-desk/css/sports.svg" width="32" height="32" alt="">Sports Reporter Tools</a><nav class="main" aria-label="Main"><a href="../tools/">Tools</a><a href="../how-to/">How to use</a><a href="../app/" aria-current="page">App</a><a href="../downloads/">Downloads</a><a href="../research/">Research</a><a href="../about/">About</a></nav></div></header>
+<main id="main">
+<div class="page"><div class="wrap">
+<h1>The Sports Reporter app</h1>
+<p class="lead">Write on the left, read the feedback on the right, and make every change yourself.</p>
+<p class="row"><a class="btn" href="../draft-desk/app.html">Open Sports Reporter</a> <a class="btn alt" href="../draft-desk/app.html#practice">Try a practice piece</a> <a href="../draft-desk/guide.html">Read the guide</a></p>
+<figure class="wide"><img src="../img/app-feedback.png" width="1366" height="820" alt="The app with a made-up match report on the left and the coach's feedback on the right."><figcaption>Feedback beside the draft. The report is made up.</figcaption></figure>
+<h2>What it does</h2>
+<ul><li>Builds the prompt for the tool you choose, with your piece in it. You paste it into your own AI chat, or let the app send it if you sign in or add your own key in Settings.</li>
+<li>Keeps each reply with the version of the draft it was about.</li>
+<li>Saves versions, compares them and lets you go back.</li>
+<li>Opens and downloads Word files.</li>
+<li>Keeps a record of how you used AI.</li></ul>
+<p>It never puts AI text into your draft. Your drafts are saved in your browser on this computer, so back them up from the drafts page.</p>
+<h2>Start with your own piece</h2>
+<div><form class="dd-pastebox" data-dd-pastebox data-app="../draft-desk/app.html">
+<label for="paste">Paste your match report, preview or feature</label>
+<textarea id="paste"></textarea>
+<label for="pick">What is it?</label>
+<select id="pick"></select>
+<p class="row"><button class="btn" type="submit">Open in Sports Reporter</button> <span class="dd-pastebox-msg" data-dd-pastebox-msg role="status"></span></p>
+<p class="small">Your piece stays in this browser. Nothing is sent until you choose to send it to an AI.</p>
+</form></div>
+<h2 id="desktop">On your desktop</h2>
+<div id="desktop-ready" hidden><p>The same app, installed on your computer. It can back up to a folder you choose.</p>
+<p class="row"><a class="btn" data-installer="windows" href="https://github.com/markbeachill/sports-reporter-tools/releases">Windows</a> <a class="btn alt" data-installer="linux" href="https://github.com/markbeachill/sports-reporter-tools/releases">Linux</a></p>
+<p class="small">The installers are unsigned, so Windows may ask you to confirm. On Linux, make the file executable before you open it.</p></div>
+<p id="desktop-waiting">There is no desktop download yet. The web app does the same job in your browser.</p>
+</div></div>
+</main>
+<footer><div class="wrap">Sports Reporter Tools by Mark Beachill. From the same family as <a href="https://markbeachill.github.io/tutorprompts/">TutorPrompts</a>, <a href="https://markbeachill.github.io/reflectivewriter/">Reflective Writer</a> and <a href="https://markbeachill.github.io/writing-doctor/">Writing Doctor</a>. <a href="https://github.com/markbeachill/sports-reporter-tools">Source on GitHub</a></div></footer>
+<script src="../draft-desk/js/handoff.js"></script>
+<script src="../draft-desk/js/pastebox.js"></script>
+<script src="../draft-desk/js/updates.js"></script>
+<script src="../desktop.js"></script>
+</body>
+</html>

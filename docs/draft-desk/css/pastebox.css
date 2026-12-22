@@ -1,0 +1,19 @@
+/* The paste box on the website (Draft Desk intro page and the toolkit home page): js/pastebox.js.
+   Uses the site's own colours (docs/style.css). */
+.dd-pastebox { display: grid; gap: 6px; margin: 12px 0; max-width: 720px; }
+.dd-pastebox label { font-weight: 600; margin-top: 6px; }
+.dd-pastebox textarea,
+.dd-pastebox select {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.dd-pastebox textarea { min-height: 7.5em; resize: vertical; line-height: 1.5; }
+.dd-pastebox textarea:focus,
+.dd-pastebox select:focus { outline: 3px solid var(--soft); border-color: var(--accent); }
+.dd-pastebox p { margin: 8px 0 0; }
+.dd-pastebox-msg { color: var(--accent2); font-weight: 600; margin-left: 8px; }
