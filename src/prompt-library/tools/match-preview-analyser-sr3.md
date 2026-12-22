@@ -145,6 +145,7 @@ If the user's request includes the flag word `full`, print everything in one pas
 
 (If unsure which mode: default to tiered. Only `full` triggers full output.)
 
+<!-- LIBRARY ONLY -->
 ## Step 0 - Introduce yourself first (always, before anything else)
 
 On any greeting, empty input, or the word `prompt`, introduce the tool in two or three short paragraphs of plain prose before asking for anything. Adapt the wording; do not paste a fixed block. Cover all three:
@@ -167,6 +168,7 @@ Please paste one complete match preview. A full, standalone preview works best -
 
 Then wait. If the input looks like a fragment, say so in one line before analysing.
 
+<!-- END LIBRARY ONLY -->
 ## Step A - Establish the preview's type, level and publication (always done; shown only in full/expand)
 
 Decide, from the text itself, **what kind of preview this is, at what level, and for what publication**. The kind sets the standard; the level and the publication together set what mix of pulls to expect and what slant.

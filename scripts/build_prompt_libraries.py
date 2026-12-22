@@ -4,7 +4,8 @@
     python scripts/build_prompt_libraries.py --check  fail if a committed download is stale
 
 The menu library is assembled by the shared compose.py (see scripts/prompt-platform.sha256).
-Each SR tool is self-contained, so a single-tool download is its source file, unchanged.
+Each SR tool is self-contained, so a single-tool download is its source file without the
+LIBRARY ONLY labels, which mark the steps the Sports Reporter app does for the writer.
 """
 import argparse
 import hashlib
@@ -15,6 +16,7 @@ import zipfile
 from pathlib import Path
 
 from compose import build, digest, read_json
+from prompt_engine import resolve_library_only
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src/prompt-library"
@@ -42,6 +44,7 @@ def outputs():
     tools = []
     for row in read_json(SRC / "tool-metadata.json")["tools"]:
         text = (SRC / "tools" / (row["id"] + ".md")).read_text(encoding="utf-8")
+        text = resolve_library_only(text, True, row["id"])
         name = f"single-tools/{row['code'].lower()}_{row['id'].replace('-', '_').removesuffix('_sr3')}.md"
         files[name] = text
         tools.append({"code": row["code"], "title": row["title"], "file": name, "sha256": digest(text.encode())})

@@ -1,0 +1,112 @@
+name: Check app and site
+
+# Rebuilds the app from the pinned TutorPrompts commit, checks the committed copy matches, and
+# opens it in a browser. The installers are built too. They are only published by attaching
+# them to a release that a person has already published here, tagged desktop-v<version>.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: product
+      - id: pin
+        run: echo "commit=$(node -p "require('./product/app/product.json').tutorprompts.commit")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: markbeachill/tutorprompts
+          ref: ${{ steps.pin.outputs.commit }}
+          path: tutorprompts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --prefix tutorprompts/tools/product-app
+      - name: Rebuild and compare
+        working-directory: product
+        run: |
+          python scripts/build_app.py ../tutorprompts
+          python scripts/build_site.py --check
+          test -z "$(git status --porcelain)" || { git status --short; git diff --stat; exit 1; }
+      - name: Try the app in Chromium
+        run: |
+          npm install --no-save --no-package-lock --prefix . playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node product/scripts/test_app.mjs
+      - run: tar -C product/.build/app/desktop -czf desktop.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-source
+          path: desktop.tar.gz
+          retention-days: 3
+  installers:
+    needs: check
+    if: github.event_name != 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: tar -xzf desktop.tar.gz
+      - run: npm ci
+      - name: Open the real window
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run smoke
+      - run: npx --no-install electron-builder --${{ matrix.target }} --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sports-reporter-${{ matrix.target }}
+          path: |
+            dist/*.exe
+            dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+  attach:
+    needs: installers
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sports-reporter-*
+          path: installers
+          merge-multiple: true
+      - name: Attach the installers to the release
+        run: |
+          version=$(node -p "require('./app/product.json').version")
+          if [ "$TAG" != "desktop-v$version" ]; then
+            echo "::error::Tag the release desktop-v$version to match app/product.json. This one is $TAG."
+            exit 1
+          fi
+          gh release upload "$TAG" installers/* --clobber

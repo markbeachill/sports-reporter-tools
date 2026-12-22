@@ -1,0 +1,17 @@
+# Sports Reporter app prompts: one fill-in template per tool and delivery.
+# Built by scripts/build_app.py with the generator from the pinned TutorPrompts commit.
+id: sports-reporter
+title: Sports Reporter app prompts
+kind: app
+output_dir: docs/prompt-libraries/app
+deliveries:
+  - chat
+  - direct
+include_tools:
+  - SR1
+  - SR2
+  - SR3
+  - SR4
+# Every Sports Reporter tool reads one complete piece.
+whole_piece:
+  - SR2

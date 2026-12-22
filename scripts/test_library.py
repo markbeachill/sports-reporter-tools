@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from build_prompt_libraries import LIBRARY, OUT, ROOT, outputs
+from prompt_engine import resolve_library_only
 
 ARCHIVE = ROOT / "archive/2026-06/source"
 TOOLS = ROOT / "src/prompt-library/tools"
@@ -22,7 +23,8 @@ def read(path):
 
 library = outputs()[OUT / "latest" / LIBRARY].decode()
 for tool, original in ORIGINALS.items():
-    text = read(TOOLS / (tool + ".md"))
+    # The labels only mark what the app leaves out; every library keeps the text between them.
+    text = resolve_library_only(read(TOOLS / (tool + ".md")), True, tool)
     assert text.replace(ADDED.get(tool, "\0"), "", 1) == read(ARCHIVE / original), f"{tool} wording changed"
     assert text.rstrip() in library, f"{tool} is not whole in the library"
 for needed in ("I'm stuck", "`prompt`", "`not sure`", "`list tools`"):

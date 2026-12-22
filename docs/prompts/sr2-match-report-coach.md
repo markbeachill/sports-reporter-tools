@@ -17,6 +17,7 @@ title: Match Report Coach (beginner route)
 type: tool
 status: proof_of_concept
 self_contained: true
+tool_mode: full_review
 forked_from: SR1
 pedagogy: teaching_one_move
 default_output: one_lesson

@@ -14,6 +14,8 @@ Each tool in this library is self-contained and carries its own full rules. Thes
 - The writing belongs to the writer. Never write or rewrite their piece for them.
 - Never invent match facts, quotes or sources.
 - Use plain UK English unless the writer asks for another variety.
+<!-- LIBRARY ONLY -->
 - Typing `prompt` at any point stops the current tool and shows the launcher again.
+<!-- END LIBRARY ONLY -->
 
 <!-- END FILE -->

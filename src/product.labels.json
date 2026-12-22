@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "product": "sports-reporter",
+  "defaultLocale": "en-GB",
+  "apps": {
+    "sports-reporter-web": {
+      "default": "sports-reporter",
+      "libraries": ["sports-reporter"],
+      "labels": { "en-GB": { "app-name": "Sports Reporter" } }
+    },
+    "sports-reporter-desktop": {
+      "default": "sports-reporter",
+      "libraries": ["sports-reporter"],
+      "labels": { "en-GB": { "app-name": "Sports Reporter Desktop" } }
+    }
+  },
+  "libraries": {
+    "sports-reporter": {
+      "tools": {
+        "report": { "code": "SR1" },
+        "coach": { "code": "SR2" },
+        "preview": { "code": "SR3" },
+        "feature": { "code": "SR4" }
+      },
+      "labels": { "en-GB": { "library-name": "Sports Reporter Tools" } }
+    }
+  },
+  "labels": {
+    "en-GB": {
+      "review": "Ask coach",
+      "ai-role": "Coach",
+      "user-role": "Writer",
+      "document-name": "Piece",
+      "feedback": "Feedback",
+      "tool.report.title": "Match Report Analyser",
+      "tool.report.category": "Match reports",
+      "tool.report.description": "See what a reader learns, what they are given to care about and how hard the words work.",
+      "tool.coach.title": "Match Report Coach",
+      "tool.coach.category": "Match reports",
+      "tool.coach.description": "Newer to match reports? Learn one move that would make yours stronger.",
+      "tool.preview.title": "Match Preview Analyser",
+      "tool.preview.category": "Previews",
+      "tool.preview.description": "See whether your preview gives a reader reasons to care before the match.",
+      "tool.feature.title": "Feature Analysis Tool",
+      "tool.feature.category": "Features",
+      "tool.feature.description": "See how your feature carries a reader from curiosity to meaning."
+    }
+  }
+}

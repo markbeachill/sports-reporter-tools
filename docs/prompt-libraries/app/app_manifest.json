@@ -1,0 +1,224 @@
+{
+  "generator_feature": "app-prompts",
+  "app_id": "sports-reporter",
+  "title": "Sports Reporter app prompts",
+  "release_version": "1.0",
+  "prompt_library_version": "1.0",
+  "release_date": "2026-12-22",
+  "deliveries": [
+    "chat",
+    "direct"
+  ],
+  "fill_in_format": "[[NAME]]",
+  "fill_ins": [
+    {
+      "name": "ENGLISH_VARIETY",
+      "label": "English variety",
+      "kind": "line"
+    },
+    {
+      "name": "LEVEL",
+      "label": "Level",
+      "kind": "line"
+    },
+    {
+      "name": "SUBJECT",
+      "label": "Subject",
+      "kind": "line"
+    },
+    {
+      "name": "TASK_TYPE",
+      "label": "Task type",
+      "kind": "line"
+    },
+    {
+      "name": "EAL_MODE",
+      "label": "EAL mode",
+      "kind": "line"
+    },
+    {
+      "name": "FOCUS",
+      "label": "What the student is worried about",
+      "kind": "line"
+    },
+    {
+      "name": "SCOPE",
+      "label": "What is being sent",
+      "kind": "line"
+    },
+    {
+      "name": "RETURN_MODE",
+      "label": "What to bring back",
+      "kind": "line"
+    },
+    {
+      "name": "BRIEF",
+      "label": "Assignment brief",
+      "kind": "block"
+    },
+    {
+      "name": "PREVIOUS_TEXT",
+      "label": "Previous version",
+      "kind": "block"
+    },
+    {
+      "name": "STUDENT_TEXT",
+      "label": "Student writing",
+      "kind": "block"
+    },
+    {
+      "name": "PREVIOUS_SUMMARY",
+      "label": "Short summary of earlier feedback",
+      "kind": "block",
+      "option": "previous_summary"
+    }
+  ],
+  "option_format": "<!-- OPTION: name --> ... <!-- END OPTION -->",
+  "options": [
+    {
+      "name": "reply_summary",
+      "label": "Ask for a short summary at the end of the reply"
+    },
+    {
+      "name": "previous_summary",
+      "label": "Include a short summary of earlier feedback"
+    },
+    {
+      "name": "paragraph_numbers",
+      "label": "Number the paragraphs ([P1], [P2] ...)"
+    }
+  ],
+  "markers": {
+    "summary_start": "=== SPORTS REPORTER SUMMARY ===",
+    "summary_end": "=== END SPORTS REPORTER SUMMARY ===",
+    "short_summary_start": "=== SPORTS REPORTER SHORT SUMMARY ===",
+    "short_summary_end": "=== END SPORTS REPORTER SHORT SUMMARY ===",
+    "writing_start": "<<<STUDENT WRITING START>>>",
+    "writing_end": "<<<STUDENT WRITING END>>>",
+    "review_start": "=== DRAFT DESK SENTENCE REVIEW ===",
+    "review_end": "=== END DRAFT DESK SENTENCE REVIEW ==="
+  },
+  "tool_count": 4,
+  "tools": [
+    {
+      "code": "SR1",
+      "id": "match-report-analyser",
+      "title": "Match Report Analyser",
+      "family": "Match reports",
+      "family_label": "Match reports",
+      "tool_mode": "tiered_review",
+      "description": "See how your match report works on a reader: what they learn, what they care about and how hard the words work.",
+      "recommended_scope": "whole",
+      "options": [
+        "reply_summary",
+        "previous_summary",
+        "paragraph_numbers"
+      ],
+      "file": "sr1_match_report_analyser_app.md",
+      "characters": 27590,
+      "sha256": "d4575fc7d8d5bdfd945310e1ac88927bc420f10c74193e15aa84541483c7dd07",
+      "deliveries": {
+        "chat": {
+          "file": "sr1_match_report_analyser_app.md",
+          "characters": 27590,
+          "sha256": "d4575fc7d8d5bdfd945310e1ac88927bc420f10c74193e15aa84541483c7dd07"
+        },
+        "direct": {
+          "file": "sr1_match_report_analyser_app_direct.md",
+          "characters": 27697,
+          "sha256": "761f8c9a38fc2fc23229522ac493d9adad37f6649fb7987d9d99b6f2434397bc"
+        }
+      }
+    },
+    {
+      "code": "SR2",
+      "id": "match-report-coach",
+      "title": "Match Report Coach (beginner route)",
+      "family": "Match reports",
+      "family_label": "Match reports",
+      "tool_mode": "full_review",
+      "description": "Newer to match reports? Learn one move that would make yours stronger.",
+      "recommended_scope": "whole",
+      "options": [
+        "reply_summary",
+        "previous_summary",
+        "paragraph_numbers"
+      ],
+      "file": "sr2_match_report_coach_beginner_route_app.md",
+      "characters": 18830,
+      "sha256": "bd2ba1827082e6fdf4c550a08ddd53438b8f414fb45c537d3a9af6321b8e88f8",
+      "deliveries": {
+        "chat": {
+          "file": "sr2_match_report_coach_beginner_route_app.md",
+          "characters": 18830,
+          "sha256": "bd2ba1827082e6fdf4c550a08ddd53438b8f414fb45c537d3a9af6321b8e88f8"
+        },
+        "direct": {
+          "file": "sr2_match_report_coach_beginner_route_app_direct.md",
+          "characters": 18937,
+          "sha256": "3a24926ea9809629986ca9d848aa2008c4aced63d957b409bbc781264a33e8a5"
+        }
+      }
+    },
+    {
+      "code": "SR3",
+      "id": "match-preview-analyser-sr3",
+      "title": "Match Preview Analyser",
+      "family": "Previews",
+      "family_label": "Previews",
+      "tool_mode": "tiered_review",
+      "description": "See what your preview gives a reader before the match.",
+      "recommended_scope": "whole",
+      "options": [
+        "reply_summary",
+        "previous_summary",
+        "paragraph_numbers"
+      ],
+      "file": "sr3_match_preview_analyser_app.md",
+      "characters": 41451,
+      "sha256": "422e216f64aa49bfa618d7f0cc8c0dab7d012e1f7d394818584787bdda68914e",
+      "deliveries": {
+        "chat": {
+          "file": "sr3_match_preview_analyser_app.md",
+          "characters": 41451,
+          "sha256": "422e216f64aa49bfa618d7f0cc8c0dab7d012e1f7d394818584787bdda68914e"
+        },
+        "direct": {
+          "file": "sr3_match_preview_analyser_app_direct.md",
+          "characters": 41558,
+          "sha256": "99e92bda99f7d8fca50b1ac3204c308adf884a0fd06590b284a6d2e9463ccd7b"
+        }
+      }
+    },
+    {
+      "code": "SR4",
+      "id": "feature-analysis-tool",
+      "title": "Feature Analysis Tool",
+      "family": "Features",
+      "family_label": "Features",
+      "tool_mode": "tiered_review",
+      "description": "See how your feature carries a reader from curiosity to meaning.",
+      "recommended_scope": "whole",
+      "options": [
+        "reply_summary",
+        "previous_summary",
+        "paragraph_numbers"
+      ],
+      "file": "sr4_feature_analysis_tool_app.md",
+      "characters": 37989,
+      "sha256": "9b151a7ae24e49f2fed3aed5684904a9e9cfbc7937e9bff57b6e2b1b2ad05d86",
+      "deliveries": {
+        "chat": {
+          "file": "sr4_feature_analysis_tool_app.md",
+          "characters": 37989,
+          "sha256": "9b151a7ae24e49f2fed3aed5684904a9e9cfbc7937e9bff57b6e2b1b2ad05d86"
+        },
+        "direct": {
+          "file": "sr4_feature_analysis_tool_app_direct.md",
+          "characters": 38096,
+          "sha256": "00afe76a9cdf6b6c782149522311d1076dc086867cf9f6d33caccdae3421faf5"
+        }
+      }
+    }
+  ]
+}

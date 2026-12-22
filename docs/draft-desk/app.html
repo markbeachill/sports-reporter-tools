@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Sports Reporter | Writing app</title>
+<meta content="Sports Reporter: write in your own editor, send a tool with your writing to your own AI chat, and keep the feedback beside your draft while you revise." name="description"/>
+<script src="js/theme.js"></script>
+<link href="css/draft-desk.css" rel="stylesheet"/>
+<link rel="icon" href="css/sports.svg"/>
+<link rel="stylesheet" href="css/sports.css"/>
+</head>
+<body class="dd-body">
+<a class="dd-skip" href="#dd-editor">Skip to your draft</a>
+
+<!-- Top bar: the draft, its version and the few actions used all the time. -->
+<header class="dd-bar">
+  <img class="sr-mark" src="css/sports.svg" width="28" height="28" alt=""/>
+  <strong data-label="app-name" class="dd-home-name">Sports Reporter</strong>
+  <button class="dd-btn dd-btn-quiet" id="dd-drafts-btn" type="button" data-icon="back" title="All your drafts">All drafts</button>
+  <label class="dd-sr" for="dd-piece-title">Title of this draft</label>
+  <input class="dd-title" id="dd-piece-title" type="text" maxlength="120" placeholder="Title of this draft"/>
+  <span class="dd-vbadge" id="dd-version-badge" title="Versions are saved when you choose Save version and each time you send writing to the coach"></span>
+  <span class="dd-saved" id="dd-saved" aria-live="polite"></span>
+  <span class="dd-bar-gap"></span>
+  <button class="dd-btn dd-btn-quiet" id="dd-unfold" type="button" hidden title="Show the tabs again">Show tabs &#9662;</button>
+  <button class="dd-btn dd-btn-primary" id="dd-save" type="button" data-icon="save" title="Save this draft as a new version (Ctrl+S)">Save version</button>
+  <button id="dd-running" class="dd-btn dd-btn-primary" hidden>View progress</button>
+  <div class="dd-menu-wrap">
+    <button class="dd-btn" id="dd-help-btn" type="button" data-icon="help" aria-haspopup="menu" aria-expanded="false" aria-controls="dd-help-menu" title="How to use Sports Reporter, and About (F1 opens the guide)">Help &#9662;</button>
+    <div class="dd-menu" id="dd-help-menu" role="menu" aria-label="Help" hidden>
+      <a role="menuitem" id="dd-guide-link" href="guide.html" target="_blank" rel="noopener">How to use Sports Reporter <kbd>F1</kbd></a>
+      <button type="button" role="menuitem" id="dd-check-open">Check for new versions</button>
+      <div class="dd-ctx-sep" role="separator"></div>
+      <button type="button" role="menuitem" id="dd-about-open">About Sports Reporter</button>
+    </div>
+  </div>
+  <button class="dd-btn dd-btn-quiet" id="dd-settings-btn" type="button" aria-haspopup="dialog" data-icon="gear" title="Settings for all your drafts">Settings</button>
+</header>
+
+<dialog class="dd-pop" id="dd-display" aria-labelledby="dd-display-title">
+  <h2 id="dd-display-title">Feedback display</h2>
+  <p>Changes here save a custom style for this draft’s feedback. Adjust your writing on the Write tab.</p>
+  <div class="dd-layout" data-layout-host="feedback"></div>
+  <form method="dialog"><button class="dd-btn dd-btn-primary">Done</button></form>
+</dialog>
+<!-- Tabs, Word style. File, Draft and Versions have a ribbon of buttons under them. -->
+<nav class="dd-tabs-bar" id="dd-tabs-bar" aria-label="Sports Reporter">
+  <div class="dd-tabs" role="tablist" aria-label="Sports Reporter tabs">
+    <button class="dd-tab" role="tab" data-feature="tab-file" id="dd-tab-file" aria-selected="false" type="button" tabindex="-1">File</button>
+    <button class="dd-tab" role="tab" data-feature="tab-draft" id="dd-tab-draft" aria-selected="true" type="button">Write</button>
+    <button class="dd-tab" role="tab" data-feature="tab-ask" data-label="review" id="dd-tab-ask" aria-controls="dd-panel-ask" aria-selected="false" type="button" tabindex="-1">Ask coach</button>
+    <button class="dd-tab" role="tab" data-feature="tab-paste" id="dd-tab-paste" aria-controls="dd-paste-page" aria-selected="false" type="button" tabindex="-1">Paste reply</button>
+    <button class="dd-tab" role="tab" data-feature="tab-feedback" id="dd-tab-feedback" aria-controls="dd-panel-feedback" aria-selected="false" type="button" tabindex="-1">Feedback <span class="dd-badge" id="dd-feedback-count"></span></button>
+
+    <button class="dd-tab" role="tab" data-feature="tab-history" id="dd-tab-history" aria-controls="dd-panel-history" aria-selected="false" type="button" tabindex="-1">Versions</button>
+    <button class="dd-tab" role="tab" data-feature="tab-options" id="dd-tab-options" aria-controls="dd-options-page" aria-selected="false" type="button" tabindex="-1">Options</button>
+  </div>
+  <span class="dd-bar-gap"></span>
+  <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-ribbon-toggle" type="button" aria-pressed="false" title="Show or collapse the buttons under the tabs">Collapse &#9652;</button>
+  <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-fold" type="button" title="Hide the tabs and buttons: just the draft">Hide</button>
+</nav>
+
+<!-- Ribbons. The layout rules (after ChordMusic's 4.53 ribbon, checked by src/draft-desk/test-ui.mjs):
+     - every group has one caption (.dd-rb-cap), under its tools, naming what it holds, and a data-feature
+       row in js/features.js; the word count group (.dd-rb-end) is the only group without either;
+     - a group holds large buttons (.dd-rbb: a drawing from js/icons.js over one or two short words), or
+       small controls in rows of the same height; captions and buttons are plain words, with no "…";
+       a button's title says the whole of what it does;
+     - every group is the same height; at 1280 wide each ribbon is one row (the UI review's steadiness
+       check measures it); narrower, the large buttons become a row of small ones. -->
+<div class="dd-ribbon" id="dd-ribbon">
+  <div class="dd-rb" id="dd-rb-file" role="toolbar" aria-label="File" hidden>
+    <div class="dd-rb-group" data-feature="file-drafts">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="close" data-act="drafts" title="Close this draft and go back to your drafts (it is saved)">Close</button>
+        <button type="button" class="dd-rbb" data-icon="paragraphs" id="dd-repair" title="Repair paragraph breaks lost when pasting or opening a file">Fix paragraphs</button>
+      </div>
+      <span class="dd-rb-cap">Draft</span>
+    </div>
+    <div class="dd-rb-group" data-feature="file-edit">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="cut" data-cmd="cut" title="Cut (Ctrl+X)">Cut</button>
+        <button type="button" class="dd-rbb" data-icon="copy" data-cmd="copy" title="Copy (Ctrl+C)">Copy</button>
+        <button type="button" class="dd-rbb" data-icon="paste" data-cmd="paste" title="Paste (Ctrl+V)">Paste</button>
+        <button type="button" class="dd-rbb" data-icon="selectAll" data-cmd="selectAll" title="Select all (Ctrl+A)">Select all</button>
+      </div>
+      <span class="dd-rb-cap">Edit</span>
+    </div>
+    <div class="dd-rb-group" data-feature="file-save">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="save" data-act="saveVersion" title="Save this draft as a new version (Ctrl+S)">Save version</button>
+        <button type="button" class="dd-rbb" data-icon="word" data-act="downloadDocx" title="Download this draft for Word (.docx)">Word file</button>
+        <button type="button" class="dd-rbb" data-icon="markdown" data-act="downloadMd" title="Download this draft as Markdown (.md)">Markdown</button>
+        <button type="button" class="dd-rbb" data-icon="send" data-act="draftFile" title="Save this draft's text as one .draftdesk file to send to an editor or teacher, or open on another computer (no versions or feedback)">Draft file</button>
+      </div>
+      <span class="dd-rb-cap">Save</span>
+    </div>
+    <div class="dd-rb-group" data-feature="file-record">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="record" data-act="record" title="Download the AI-use record for this draft (.md)">AI-use record</button>
+        <button type="button" class="dd-rbb" data-icon="report" data-act="viewReport" title="A page about this draft for you, your editor or your teacher: changes, mistakes, feedback and what you did">Analysis report</button>
+        <button type="button" class="dd-rbb dd-rbb-danger" data-icon="trash" data-act="deleteDraft" title="Move this draft to Recently deleted">Delete draft</button>
+      </div>
+      <span class="dd-rb-cap">Record</span>
+    </div>
+  </div>
+
+  <div class="dd-rb" id="dd-rb-draft" role="toolbar" aria-label="Write" hidden>
+    <div class="dd-rb-group" data-feature="draft-format">
+      <div class="dd-rb-btns dd-toolbar" id="dd-toolbar" role="toolbar" aria-label="Formatting" aria-controls="dd-editor">
+        <div class="dd-tb-rows">
+          <div class="dd-tb-row">
+            <button type="button" class="dd-tb" data-icon="undo" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+            <button type="button" class="dd-tb" data-icon="redo" data-cmd="redo" title="Redo (Ctrl+Y or Ctrl+Shift+Z)" aria-label="Redo"></button>
+            <span class="dd-tb-sep" aria-hidden="true"></span>
+            <button type="button" class="dd-tb dd-tb-b" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold">B</button>
+            <button type="button" class="dd-tb dd-tb-i" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic">I</button>
+            <span class="dd-tb-sep" aria-hidden="true"></span>
+            <button type="button" class="dd-tb" data-cmd="clear" title="Clear formatting from the selection or line" aria-label="Clear formatting">Clear</button>
+          </div>
+          <div class="dd-tb-row">
+            <button type="button" class="dd-tb" data-cmd="h1" title="Heading 1 (Ctrl+Alt+1)" aria-label="Heading 1">H1</button>
+            <button type="button" class="dd-tb" data-cmd="h2" title="Heading 2 (Ctrl+Alt+2)" aria-label="Heading 2">H2</button>
+            <button type="button" class="dd-tb" data-cmd="h3" title="Heading 3 (Ctrl+Alt+3)" aria-label="Heading 3">H3</button>
+            <span class="dd-tb-sep" aria-hidden="true"></span>
+            <button type="button" class="dd-tb" data-cmd="bullet" title="Bulleted list (Ctrl+Shift+8)" aria-label="Bulleted list">&#x2022; List</button>
+            <button type="button" class="dd-tb" data-cmd="number" title="Numbered list (Ctrl+Shift+7)" aria-label="Numbered list">1. List</button>
+            <button type="button" class="dd-tb" data-cmd="quote" title="Quotation (block quote)" aria-label="Block quote">&#x275D;</button>
+          </div>
+        </div>
+      </div>
+      <span class="dd-rb-cap">Format</span>
+    </div>
+    <div class="dd-rb-group" data-feature="draft-redraft">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="editCopy" id="dd-edit-focus" title="Edit a copy of the selected text or the paragraph at your cursor.">Edit in focus</button>
+        <button type="button" class="dd-rbb" data-icon="speaker" id="dd-read-aloud" title="Read your draft aloud with your computer's own voice, highlighting each sentence. It starts at your cursor, or reads what you have selected. Nothing is sent.">Read aloud</button>
+      </div>
+      <span class="dd-rb-cap">Edit</span>
+    </div>
+    <button class="dd-btn dd-btn-small" id="dd-old-copies" hidden>Saved paragraph copies</button>
+    <div class="dd-rb-group dd-rb-display" data-feature="draft-screen">
+      <div class="dd-display-row">
+        <div class="dd-layout" data-layout-host="write"></div>
+        <div class="dd-rb-btns">
+          <button type="button" class="dd-rbb" data-icon="focus" id="dd-focus-write" title="Hide the ribbon and tabs to focus on the whole draft">Focus</button>
+        </div>
+      </div>
+      <span class="dd-rb-cap">Display · screen only</span>
+    </div>
+    <div class="dd-rb-group dd-rb-end">
+      <div class="dd-rb-btns"><span class="dd-count" id="dd-count" aria-live="polite"></span></div>
+    </div>
+  </div>
+
+  <div class="dd-rb" id="dd-rb-history" role="toolbar" aria-label="Versions" hidden>
+    <div class="dd-rb-group" data-feature="history-versions">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="save" data-act="saveVersion" title="Save this draft as a new version (Ctrl+S)">Save version</button>
+        <button type="button" class="dd-rbb" data-icon="compare" data-act="compareLast" title="Compare your draft now with the last version">Compare last</button>
+        <button type="button" class="dd-rbb" data-icon="compareTwo" data-act="compareAny" title="Compare any two versions">Compare two</button>
+        <button type="button" class="dd-rbb" data-icon="history" data-act="goBack" title="Go back to an earlier version (your draft now is saved first)">Go back</button>
+      </div>
+      <span class="dd-rb-cap">Versions</span>
+    </div>
+    <div class="dd-rb-group" data-feature="history-history">
+      <div class="dd-rb-btns">
+        <button type="button" class="dd-rbb" data-icon="list" id="dd-history-toggle" data-act="showHistory" aria-controls="dd-compare" aria-expanded="true" title="Show every step: versions, what you sent and the feedback">Show history</button>
+        <button type="button" class="dd-rbb" id="dd-view-record" data-icon="record" data-act="viewRecord" title="Read the AI-use record for this draft here, then print it or save it">View record</button>
+        <button type="button" class="dd-rbb" data-icon="markdown" data-act="record" title="Download the AI-use record for this draft (.md)">Download record</button>
+        <button type="button" class="dd-rbb" id="dd-view-report" data-icon="report" data-act="viewReport" title="A page about this draft for you, your editor or your teacher: changes, mistakes, feedback and what you did">Analysis report</button>
+      </div>
+      <span class="dd-rb-cap">History</span>
+    </div>
+  </div>
+</div>
+
+<div class="dd-narrow-note" role="note">Sports Reporter is designed for a laptop or desktop screen. On a small screen the draft and the coach panel are shown one above the other.</div>
+
+<main class="dd-main" id="dd-main" data-tab="draft">
+  <section class="dd-pane dd-draft" id="dd-draft-pane" aria-label="Your draft">
+    <div class="dd-head dd-head-draft"><strong>Your draft</strong><button class="dd-btn dd-btn-small" type="button" id="dd-feedback-edit">Edit in focus</button></div>
+    <!-- Read aloud: while reading, this view takes the editor's place (js/speech.js, "read aloud" in app.js). -->
+    <div class="dd-reader" id="dd-reader" role="region" aria-label="Read aloud" hidden>
+      <div class="dd-reader-bar">
+        <span class="dd-reader-btns" role="group" aria-label="Reading">
+          <button class="dd-btn dd-btn-small" id="dd-read-prev" type="button" data-icon="prev" title="Back one sentence (Alt+Left)">Back</button>
+          <button class="dd-btn dd-btn-small" id="dd-read-pause" type="button" data-icon="pause" title="Pause or carry on reading (Space)">Pause</button>
+          <button class="dd-btn dd-btn-small" id="dd-read-next" type="button" data-icon="next" title="Next sentence (Alt+Right)">Next</button>
+        </span>
+        <button class="dd-btn dd-btn-small" id="dd-read-para" type="button" data-icon="speakPara" title="Read just the paragraph of the sentence that is highlighted">This paragraph</button>
+        <span class="dd-bar-gap"></span>
+        <label class="dd-reader-pick">Speed <select id="dd-read-rate"></select></label>
+        <label class="dd-reader-pick">Voice <select id="dd-read-voice"></select></label>
+      </div>
+      <div class="dd-reader-bar dd-reader-line">
+        <span class="dd-reader-where" id="dd-read-where" aria-live="polite"></span>
+        <span class="dd-reader-note" id="dd-read-note"></span>
+        <span class="dd-bar-gap"></span>
+        <button class="dd-btn dd-btn-small" id="dd-read-edit" type="button" title="Stop reading and put your cursor at the start of this sentence">Edit here</button>
+        <button class="dd-btn dd-btn-small" id="dd-read-stop" type="button" data-icon="stop" title="Stop reading and go back to your draft (Esc)">Stop</button>
+      </div>
+      <div class="dd-reading" id="dd-reading" tabindex="0" aria-label="Your draft as it is read aloud. Click a sentence to read from there."></div>
+    </div>
+    <div class="dd-editor" id="dd-editor"></div>
+    <div class="dd-ctx" id="dd-ctx" role="menu" aria-label="Editor menu" hidden>
+      <button type="button" role="menuitem" data-cmd="cut">Cut <kbd>Ctrl+X</kbd></button>
+      <button type="button" role="menuitem" data-cmd="copy">Copy <kbd>Ctrl+C</kbd></button>
+      <button type="button" role="menuitem" data-cmd="paste">Paste <kbd>Ctrl+V</kbd></button>
+      <button type="button" role="menuitem" data-cmd="selectAll">Select all <kbd>Ctrl+A</kbd></button>
+      <div class="dd-ctx-sep" role="separator"></div>
+      <button type="button" role="menuitem" data-cmd="bold">Bold <kbd>Ctrl+B</kbd></button>
+      <button type="button" role="menuitem" data-cmd="italic">Italic <kbd>Ctrl+I</kbd></button>
+      <button type="button" role="menuitem" data-cmd="h2">Make a heading</button>
+      <button type="button" role="menuitem" data-cmd="bullet">Bulleted list</button>
+      <button type="button" role="menuitem" data-cmd="number">Numbered list</button>
+      <button type="button" role="menuitem" data-cmd="quote">Block quote</button>
+      <button type="button" role="menuitem" data-cmd="clear">Clear formatting</button>
+      <div class="dd-ctx-sep" role="separator"></div>
+      <button type="button" role="menuitem" data-cmd="askSelection" data-needs-selection>Ask the coach about this selection</button>
+      <button type="button" role="menuitem" data-cmd="editFocus">Edit in focus</button>
+      <button type="button" role="menuitem" data-cmd="askParagraph">Ask the coach about this paragraph</button>
+      <button type="button" role="menuitem" data-cmd="related">Show related feedback</button>
+      <button type="button" role="menuitem" data-cmd="readParagraph">Read this paragraph aloud</button>
+      <button type="button" role="menuitem" data-cmd="snapshot">Save version <kbd>Ctrl+S</kbd></button>
+      <div class="dd-ctx-info" id="dd-ctx-info"></div>
+    </div>
+    <p class="dd-editor-note" id="dd-editor-note">Only you write here. Feedback from the AI stays beside your draft. Shift + right-click for spelling suggestions.</p>
+  </section>
+
+  <div class="dd-splitter" id="dd-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="dd-draft-pane" aria-label="Resize the draft and coach panels" aria-valuemin="25" aria-valuemax="75" aria-valuenow="55" title="Drag to resize. Arrow keys also work; double-click to reset."></div>
+
+  <section class="dd-pane dd-side" aria-label="Coach">
+    <div class="dd-panel" role="tabpanel" id="dd-panel-ask" aria-labelledby="dd-tab-ask" hidden>
+      <div class="dd-head dd-head-ask"><strong>Ask the coach</strong><span>Choose a tool, then send your writing</span></div>
+      <ol class="dd-stepper" id="dd-stepper" aria-label="Steps">
+        <li><button type="button" data-step="1"><span class="dd-step">1</span> Tool</button></li>
+        <li><button type="button" data-step="2"><span class="dd-step">2</span> What to send</button></li>
+        <li><button type="button" data-step="3"><span class="dd-step">3</span> Check options</button></li>
+        <li><button type="button" data-step="4"><span class="dd-step">4</span> Send</button></li>
+      </ol>
+      <div class="dd-wiz-content" id="dd-wiz-content">
+        <div class="dd-wiz" data-wiz="1">
+          <h2 class="dd-step-title">Which kind of help do you want?</h2>
+          <div class="dd-tools" id="dd-tools" role="radiogroup" aria-label="Tool"></div>
+        </div>
+        <div class="dd-wiz" data-wiz="2" hidden>
+          <h2 class="dd-step-title">What should the coach look at?</h2>
+          <div class="dd-scope-cards">
+            <label id="dd-topic-choice" class="dd-scope-card" hidden><input type="radio" name="dd-scope" value="topic"/> <strong>A topic or question</strong><span class="dd-small">Start a conversation without sending your draft.</span></label>
+            <label class="dd-scope-card"><input type="radio" name="dd-scope" value="selection" checked/> <strong>The passage I select</strong><span class="dd-small">Highlight it in your draft on the left. You can change the selection while this step is open.</span></label>
+            <label class="dd-scope-card"><input type="radio" name="dd-scope" value="whole"/> <strong>The whole draft</strong><span class="dd-small">Everything in your draft.</span></label>
+          </div>
+          <textarea id="dd-topic" aria-label="Topic or question" rows="3" placeholder="What would you like to think through?" hidden></textarea>
+          <p class="dd-scope-status" id="dd-scope-status" aria-live="polite"></p>
+          <label class="dd-check" id="dd-revision-wrap" hidden><input type="checkbox" id="dd-revision"/> This is a revision: include the version I sent last time with this tool, so the coach can review my attempt</label>
+          <div id="dd-exclusions" hidden>
+            <strong>Leave out of this review</strong>
+            <label><input type="checkbox" id="dd-first"/> Opening paragraph or question</label>
+            <label><input type="checkbox" id="dd-headings"/> Markdown headings</label>
+            <label><input type="checkbox" id="dd-refs"/> Bibliography, References or Works Cited and everything after it</label>
+            <details><summary>Preview numbered sentences</summary><pre id="dd-numbered" class="dd-pre"></pre></details>
+          </div>
+          <ul class="dd-warnings" id="dd-warnings" aria-live="polite"></ul>
+        </div>
+        <div class="dd-wiz" data-wiz="3" hidden>
+          <h2 class="dd-step-title">Check the options for this draft</h2>
+          <p class="dd-small">These go into the prompt so the coach can pitch its help right.</p>
+          <dl class="dd-optsum" id="dd-optsum"></dl>
+          <p><button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-settings-link" type="button">Change in Options</button></p>
+          <p class="dd-small" id="dd-settings-summary" hidden></p>
+          <div class="dd-extras" id="dd-extras" data-feature="ask-extras" hidden>
+            <strong>Extras for this request</strong>
+            <p class="dd-small">New and still being tested, so they are off unless you tick them, and they go back to off after each request.</p>
+            <label class="dd-check" id="dd-x-reply-wrap"><input type="checkbox" id="dd-x-reply"/> Ask for a short summary at the end of the reply. Sports Reporter keeps it with your feedback, so you can send it with a later request.</label>
+            <label class="dd-check" id="dd-x-prev-wrap"><input type="checkbox" id="dd-x-prev"/> <span id="dd-x-prev-label">Include a short summary of earlier feedback, so the coach knows what you were working on.</span></label>
+            <div class="dd-x-prev" id="dd-x-prev-box" hidden>
+              <label class="dd-small" for="dd-x-prev-pick">Which summary</label>
+              <select id="dd-x-prev-pick"></select>
+              <label class="dd-small" for="dd-x-prev-text">What will be sent (you can change or shorten it)</label>
+              <textarea id="dd-x-prev-text" rows="7" spellcheck="true"></textarea>
+            </div>
+            <label class="dd-check" id="dd-x-paras-wrap"><input type="checkbox" id="dd-x-paras"/> Number my paragraphs ([P1], [P2] &hellip;) so the coach can say where each point is. Sports Reporter adds the numbers only to what it sends, not to your draft.</label>
+          </div>
+        </div>
+        <div class="dd-wiz" data-wiz="4" hidden>
+          <h2 class="dd-step-title" id="dd-step3-title">Copy the prompt into your AI chat</h2>
+          <div class="dd-send">
+            <button class="dd-btn dd-btn-primary" id="dd-send-direct" type="button" hidden>Send to the coach</button>
+            <button class="dd-btn dd-btn-primary" id="dd-copy-open" type="button">Copy and open ChatGPT</button>
+            <button class="dd-btn" id="dd-copy" type="button">Copy prompt</button>
+            <button class="dd-btn" id="dd-download-prompt" type="button">Save prompt as a file</button>
+          </div>
+          <p class="dd-status" id="dd-send-status" role="status" aria-live="polite"></p>
+          <div class="dd-fallback" id="dd-fallback" hidden>
+            <button class="dd-btn dd-btn-primary dd-btn-small" id="dd-fallback-copy" type="button">Copy the prompt and open a chat instead</button>
+          </div>
+          <p class="dd-small" id="dd-send-help"></p>
+          <p class="dd-small">How you use AI: <span id="dd-ai-summary"></span> <button class="dd-linkbtn" id="dd-ai-link" type="button">Change</button></p>
+        </div>
+        <p class="dd-small dd-privacy">Follow your newsroom or course rules on AI use. Leave out confidential material and the names of sources who need protecting.</p>
+        <p class="dd-small dd-version" id="dd-version"></p>
+      </div>
+      <div class="dd-wiz-nav">
+        <button class="dd-btn dd-btn-quiet" id="dd-wiz-back" type="button">&larr; Back</button>
+        <span class="dd-small" id="dd-wiz-where"></span>
+        <button class="dd-btn dd-btn-primary" id="dd-wiz-next" type="button">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="dd-panel" role="tabpanel" id="dd-panel-feedback" aria-labelledby="dd-tab-feedback" hidden>
+      <div class="dd-feedback-top" role="group" aria-label="Feedback controls">
+        <div class="dd-fb-tools">
+          <button type="button" class="dd-btn dd-btn-small" id="dd-read-feedback" aria-controls="dd-draft-pane" aria-pressed="false">Feedback only</button>
+
+        </div>
+        <div class="dd-seg" role="group" aria-label="Feedback text style">
+          <button type="button" class="dd-btn dd-btn-small" data-match="default" title="Use the standard feedback style">Default</button>
+          <button type="button" class="dd-btn dd-btn-small" data-match="draft" title="Match the display settings on Write">Like draft</button>
+          <button type="button" class="dd-btn dd-btn-small" data-match="custom" aria-haspopup="dialog" title="Adjust your saved feedback style">Customise…</button>
+        </div>
+        <div class="dd-fb-tools">
+          <button type="button" class="dd-btn dd-btn-small" id="dd-expand-feedback" title="Expand all replies" aria-label="Expand all replies" aria-controls="dd-feedback-list">Expand</button>
+          <button type="button" class="dd-btn dd-btn-small" id="dd-collapse-feedback" title="Collapse all replies" aria-label="Collapse all replies" aria-controls="dd-feedback-list">Collapse</button>
+        </div>
+      </div>
+      <p class="dd-status" id="dd-fb-status" role="status" aria-live="polite"></p>
+      <div class="dd-feedback-list" id="dd-feedback-list"></div>
+    </div>
+    <section id="dd-chat" aria-labelledby="dd-chat-title" hidden>
+      <header class="dd-chat-head">
+        <button type="button" class="dd-btn dd-btn-small" id="dd-chat-back">Back to feedback</button>
+        <div><h2 id="dd-chat-title"></h2><span class="dd-small" id="dd-chat-meta"></span></div>
+        <button type="button" class="dd-btn dd-btn-small" id="dd-chat-draft" aria-controls="dd-draft-pane">Show draft</button>
+        <button type="button" class="dd-btn dd-btn-small" id="dd-chat-copy">Copy conversation</button>
+        <button type="button" class="dd-btn dd-btn-small" id="dd-chat-export" title="Download a Markdown file with the prompt, settings and exchanges">Save test result</button>
+      </header>
+      <div id="dd-chat-log" role="log" aria-label="Conversation" tabindex="0"></div>
+      <div class="dd-chat-compose">
+        <div>
+          <p id="dd-chat-note" class="dd-small"></p>
+          <textarea id="dd-chat-input" rows="2" aria-label="Your reply" placeholder="Type your reply…"></textarea>
+          <textarea id="dd-chat-paste" rows="2" aria-label="Coach reply" placeholder="Paste the coach’s answer here…" hidden></textarea>
+          <div class="dd-chat-actions">
+            <button type="button" class="dd-btn dd-btn-small" id="dd-chat-summary">Ask for a summary</button>
+            <span class="dd-status" id="dd-chat-status" role="status"></span>
+            <button type="button" class="dd-btn dd-btn-primary" id="dd-chat-send">Send reply</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="dd-page" role="tabpanel" id="dd-panel-history" aria-labelledby="dd-tab-history" hidden>
+    <div class="dd-page-inner">
+      <div class="dd-compare" id="dd-compare">
+        <h2 class="dd-step-title">Compare versions</h2>
+        <div class="dd-compare-row" id="dd-compare-pickers">
+          <label class="dd-small">From <select id="dd-cmp-a"></select></label>
+          <label class="dd-small">to <select id="dd-cmp-b"></select></label>
+          <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-cmp-swap" type="button" title="Swap versions" aria-label="Swap versions">&#8646;</button>
+          <span class="dd-bar-gap"></span>
+          <button class="dd-btn dd-btn-small" id="dd-cmp-save" type="button" title="Save this comparison as one .html file that opens in any browser and prints well">Save as a web page</button>
+        </div>
+        <p class="dd-small" id="dd-cmp-stats" aria-live="polite"></p>
+        <div class="dd-diff" id="dd-diff" tabindex="0" aria-label="Changes between the two versions"></div>
+        <div class="dd-compare-row">
+          <button class="dd-btn dd-btn-small" id="dd-restore-version" type="button">Go back to this version</button>
+          <span class="dd-small" id="dd-restore-note"></span>
+        </div>
+      </div>
+      <details class="dd-copies" id="dd-copies" hidden>
+        <summary class="dd-step-title">Earlier copies<span id="dd-copies-count"></span></summary>
+        <p class="dd-small">While you write, Sports Reporter keeps a copy of your text every few minutes, the last 20, on this computer only. They are a safety net for text lost between versions, such as after a bad paste. They are not versions: they are not in backups or the AI-use record. Going back to one saves your draft now as a version first.</p>
+        <ol class="dd-copies-list" id="dd-copies-list"></ol>
+      </details>
+      <h2 class="dd-step-title" id="dd-history-heading">History</h2>
+      <p class="dd-small">Every step is kept: each version of your draft, what you sent, the tool and settings, and the feedback. <button class="dd-linkbtn" type="button" data-act="viewRecord">View the AI-use record</button> to read it all in one place, then print it or save it.</p>
+      <ol class="dd-history" id="dd-history"></ol>
+    </div>
+  </section>
+
+  <!-- Paste reply: a full-width page, because the draft is not needed while pasting. -->
+  <section class="dd-page" id="dd-paste-page" aria-labelledby="dd-paste-heading" hidden>
+    <div class="dd-page-inner">
+      <h1 id="dd-paste-heading">Paste feedback</h1>
+      <div class="dd-paste-row" role="group" aria-label="What to save">
+        <button class="dd-btn" type="button" id="dd-single" aria-pressed="true">Paste a reply</button>
+        <button class="dd-btn" type="button" id="dd-import" aria-pressed="false">Import a conversation</button>
+      </div>
+      <div id="dd-single-body">
+      <p id="dd-paste-note">Choose the prompt you used, or select <strong>No linked prompt</strong> for feedback from elsewhere.</p>
+      <div class="dd-paste-row">
+        <label for="dd-paste-for">Link to</label>
+        <select id="dd-paste-for"></select>
+        <label id="dd-paste-title-row" hidden>Title (optional) <input id="dd-paste-title" maxlength="100" placeholder="e.g. Seminar notes"/></label>
+      </div>
+      <textarea id="dd-paste-text" rows="16" aria-label="Feedback to save" placeholder="Paste feedback or a Sports Reporter summary here."></textarea>
+      <div class="dd-paste-row">
+        <button class="dd-btn dd-btn-quiet" id="dd-paste-clear" type="button" title="Empty the box and start again">Clear</button>
+        <button class="dd-btn dd-btn-primary" id="dd-paste-save" type="button">Save feedback</button>
+      </div>
+      </div>
+      <div id="dd-import-body" hidden>
+        <div class="dd-paste-row">
+          <label for="dd-link">Original request</label>
+          <select id="dd-link"></select>
+        </div>
+        <p id="dd-link-info" class="dd-small"></p>
+        <details id="dd-testing">
+          <summary>Testing options</summary>
+          <p class="dd-small">Enter a test card before copying to request the full opening prompt. Only the card code goes into the collection prompt. Compare the returned messages with the original before recording your observations.</p>
+          <div class="dd-paste-row">
+            <label>Test card <input id="dd-test-code" maxlength="50" placeholder="DD33"/></label>
+            <label>Tester <input id="dd-tester" maxlength="80"/></label>
+            <label>Model <input id="dd-test-model" maxlength="100"/></label>
+            <label>Plan <input id="dd-plan" maxlength="60"/></label>
+          </div>
+          <label>Tester observations<textarea id="dd-observations" rows="2"></textarea></label>
+          <label>Spot-check result <input id="dd-check" maxlength="200" placeholder="Which turns did you compare?"/></label>
+        </details>
+        <div id="dd-import-source">
+          <p>When you have finished, paste this instruction into the same AI chat. Check that the chat contains only this discussion.</p>
+          <div class="dd-paste-row">
+            <button class="dd-btn" type="button" id="dd-collect">Copy collection prompt</button>
+            <button class="dd-btn" type="button" id="dd-load-record">Open Markdown file</button>
+            <input type="file" id="dd-record-file" accept=".md,.markdown,text/markdown" hidden/>
+          </div>
+          <textarea id="dd-import-text" rows="8" aria-label="Conversation record" placeholder="Paste the complete Markdown record from your chat here."></textarea>
+          <div class="dd-paste-row">
+            <button class="dd-btn dd-btn-primary" type="button" id="dd-preview">Review conversation</button>
+          </div>
+        </div>
+        <div id="dd-import-review" hidden>
+          <p id="dd-import-info" role="status"></p>
+          <div class="dd-paste-row">
+            <button class="dd-btn" type="button" id="dd-recheck">Edit record</button>
+            <button class="dd-btn dd-btn-primary" type="button" id="dd-accept">Save conversation</button>
+          </div>
+          <div id="dd-import-log" tabindex="0" aria-label="Conversation preview"></div>
+        </div>
+      </div>
+      <p class="dd-status" id="dd-paste-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Options: for this draft only. -->
+  <section class="dd-page" id="dd-options-page" aria-labelledby="dd-options-heading" hidden>
+    <div class="dd-page-inner">
+      <h1 id="dd-options-heading">Options for this draft</h1>
+      <p class="dd-small">These apply to <strong id="dd-options-title"></strong> only. Settings (top right) hold what applies to all your drafts.</p>
+      <section class="dd-sheet-section">
+        <h2>Project</h2>
+        <p class="dd-small">The publication, season or course this draft belongs to. The Drafts page can sort and show your drafts by project. It is not sent to the coach.</p>
+        <label class="dd-block">Project
+          <input id="dd-project" type="text" maxlength="80" list="dd-project-names" placeholder="For example, Eastbrook 2026-27"/>
+        </label>
+      </section>
+      <section class="dd-sheet-section">
+        <h2>For the coach</h2>
+        <p class="dd-small">These go into every prompt you send from this draft.</p>
+        <div class="dd-grid">
+          <label>You are
+            <select id="dd-level">
+              <option value="">My default</option>
+            </select>
+            <span class="dd-small" id="dd-level-about"></span>
+          </label>
+          <label>Sport or competition
+            <input id="dd-subject" type="text" maxlength="80" placeholder="For example, women's football, League Two"/>
+          </label>
+          <label>Kind of piece
+            <select id="dd-task">
+              <option value="">Not given</option>
+              <option>Match report</option>
+              <option>Match preview</option>
+              <option>Feature</option>
+              <option>Column</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>English for this draft
+            <select id="dd-english">
+              <option value="">My default</option>
+              <option>UK English</option>
+              <option>US English</option>
+              <option>Canadian English</option>
+              <option>Australian English</option>
+            </select>
+          </label>
+          <label>EAL mode for this draft
+            <select id="dd-eal">
+              <option value="">My default</option>
+              <option value="on">On: clearer explanations, the ideas stay the same</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+        </div>
+        <label class="dd-block">What are you worried about? <span class="dd-small">(optional)</span>
+          <input id="dd-focus" type="text" maxlength="200" placeholder="For example, I'm not sure the opening grabs a reader"/>
+        </label>
+        <label class="dd-block">Brief <span class="dd-small">(optional: the coach uses it as context and does not review it)</span>
+          <textarea id="dd-brief" rows="4" placeholder="Paste the brief: the publication, the length, the reader."></textarea>
+        </label>
+        <fieldset class="dd-sub">
+          <legend>What will you bring back?</legend>
+          <label><input type="radio" name="dd-return" value="feedback" checked/> The coach's feedback</label>
+          <label><input type="radio" name="dd-return" value="summary"/> A summary of the whole conversation</label>
+        </fieldset>
+      </section>
+      <section class="dd-sheet-section">
+        <h2>How this draft looks</h2>
+        <p class="dd-small">Only changes how it looks on your screen; your text and the prompt stay the same. Also under Display in Write.</p>
+        <div class="dd-layout dd-layout-wide" data-layout-host="piece2"></div>
+        <p><button class="dd-btn dd-btn-quiet dd-btn-small" data-act="layoutDefault" type="button">Use this look for all new drafts</button> <button class="dd-btn dd-btn-quiet dd-btn-small" data-act="layoutReset" type="button">Back to my default look</button></p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Drafts: the home page, a list or tiles of every draft. -->
+  <section class="dd-page" id="dd-drafts-page" aria-labelledby="dd-drafts-heading" hidden>
+    <div class="dd-page-inner dd-page-wide">
+      <div class="dd-sheet-head dd-home-head">
+        <h1 id="dd-drafts-heading">Your drafts</h1>
+        <button type="button" class="dd-linkbtn" id="dd-library" aria-haspopup="dialog" hidden>Library</button>
+        <button class="dd-btn dd-btn-primary dd-btn-big" id="dd-new-piece" type="button" data-icon="plus">New draft</button>
+        <label class="dd-btn dd-btn-big dd-file" data-icon="open">Open a file<input type="file" class="dd-open-file" accept=".docx,.txt,.md,.markdown,.draftdesk,text/plain,text/markdown"/></label>
+        <span class="dd-home-backup-btns" data-feature="drafts-backup">
+          <button class="dd-btn" type="button" data-icon="backup" data-act="backup" title="Download one .zip file that holds all your drafts, with their versions and feedback">Back up all drafts</button>
+          <button class="dd-btn" id="dd-project-backup" type="button" hidden>Back up this project</button>
+          <label class="dd-btn dd-file" data-icon="restore" title="Add the drafts from a backup file">Restore a backup<input id="dd-restore" type="file" accept=".zip,.json,application/zip,application/json"/></label>
+        </span>
+        <span class="dd-bar-gap"></span>
+        <label class="dd-home-pick" id="dd-project-filter-wrap" hidden>Project
+          <select id="dd-project-filter"><option value="">All projects</option></select>
+        </label>
+        <label class="dd-home-pick">Sort by
+          <select id="dd-drafts-sort" title="The order of your drafts. In the list, you can also click a column heading."></select>
+        </label>
+        <div class="dd-seg" role="group" aria-label="Show drafts as">
+          <button class="dd-btn dd-btn-quiet dd-btn-small" data-dview="tiles" type="button" aria-pressed="true">Tiles</button>
+          <button class="dd-btn dd-btn-quiet dd-btn-small" data-dview="list" type="button" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <form class="dd-newdraft" id="dd-newdraft" hidden>
+        <h2>New draft</h2>
+        <label class="dd-block">Title
+          <input id="dd-new-title" type="text" maxlength="120" placeholder="For example, Eastbrook v Northgate report"/>
+        </label>
+        <label class="dd-block">Project <span class="dd-small">(optional: the publication, season or course this draft belongs to)</span>
+          <input id="dd-new-project" type="text" maxlength="80" list="dd-project-names" placeholder="For example, Eastbrook 2026-27"/>
+        </label>
+        <label class="dd-block">Paste the text you are working on <span class="dd-small">(optional: you can also start with an empty page)</span>
+          <textarea id="dd-new-text" rows="10" placeholder="Paste your writing here, or leave this empty."></textarea>
+        </label>
+        <div class="dd-paste-row">
+          <label class="dd-btn dd-btn-quiet dd-file">Or open a file (.docx, .txt, .md, .draftdesk)<input type="file" id="dd-new-file" accept=".docx,.txt,.md,.markdown,.draftdesk,text/plain,text/markdown"/></label>
+          <span class="dd-bar-gap"></span>
+          <button class="dd-btn dd-btn-quiet" id="dd-new-cancel" type="button">Cancel</button>
+          <button class="dd-btn dd-btn-primary" id="dd-new-create" type="submit">Create draft</button>
+        </div>
+        <p class="dd-small">Pasted text is saved as version v0 of the new draft.</p>
+        <section class="dd-practice" id="dd-new-practice" aria-labelledby="dd-practice-heading">
+          <h3 id="dd-practice-heading">Or start from a practice draft</h3>
+          <p class="dd-small">A made-up match report, preview and feature, with faults put there on purpose. Try a tool on one before you send your own work: it is not anyone's real work, so you can send it to any AI. Each says what to look for, so you can check the coach afterwards.</p>
+          <div class="dd-practice-list" id="dd-practice-list"></div>
+        </section>
+      </form>
+      <p id="dd-backup-progress" class="dd-status" role="status"></p>
+      <div class="dd-piece-grid" id="dd-piece-grid"></div>
+      <button class="dd-btn" id="dd-more-drafts" type="button" hidden>Show more drafts</button>
+      <section class="dd-trash" id="dd-trash" aria-labelledby="dd-trash-heading" hidden>
+        <h2 id="dd-trash-heading">Recently deleted</h2>
+        <p class="dd-small">Deleted drafts stay here for 30 days, with their versions and feedback. Bring one back, or delete it for good.</p>
+        <ul class="dd-trash-list" id="dd-trash-list"></ul>
+      </section>
+      <section class="dd-home-backup" aria-labelledby="dd-backup-heading">
+        <h2 id="dd-backup-heading">Back up your drafts</h2>
+        <p class="dd-small" id="dd-restore-hint"></p>
+        <p class="dd-small" id="dd-storage-note">Everything is saved in this browser on this computer only, and clearing browser data deletes it. Back up regularly with Back up all drafts at the top of this page: one .zip file holds all your drafts, with their versions and feedback, and a readable copy of each. Restore a backup adds the drafts from that file.</p>
+      </section>
+      <datalist id="dd-project-names"></datalist>
+    </div>
+  </section>
+
+  <section class="dd-review" id="dd-review-pane" aria-labelledby="dd-review-heading" hidden>
+    <div class="dd-review-head">
+      <div class="dd-review-row">
+        <button class="dd-btn" id="dd-review-finish">Back to feedback</button>
+        <h1 class="dd-pane-title" id="dd-review-heading">Corrections</h1>
+        <span class="dd-small" id="dd-review-lead"></span>
+        <span class="dd-bar-gap"></span>
+        <button class="dd-btn dd-btn-small" id="dd-undo-edit" hidden>Undo last change</button>
+        <button class="dd-btn dd-btn-small" id="dd-list-toggle" aria-controls="dd-review-rail" aria-expanded="true">Hide list</button>
+      </div>
+      <div class="dd-review-row dd-update-row">
+        <span class="dd-review-progress dd-small" id="dd-review-progress" aria-live="polite"></span>
+      </div>
+      <p class="dd-review-msg dd-small" id="dd-update-msg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="dd-review-wrap">
+      <nav class="dd-review-rail" id="dd-review-rail" aria-label="Sentences"></nav>
+      <div class="dd-review-content" id="dd-review-content">
+
+        <div class="dd-review-body" id="dd-review-body"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Settings: a full page for what applies to all drafts (after ChordMusic): a header that stays
+     put with Close, a list of sections on the left, the sections as cards, and a Top button.
+     Each draft's own choices stay on its Options tab. -->
+<div class="dd-settings-page" id="dd-settings" role="dialog" aria-modal="true" aria-labelledby="dd-settings-heading" hidden>
+  <div class="dd-set-header">
+    <h1 id="dd-settings-heading">Settings <span class="dd-set-for">for all drafts</span></h1>
+    <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-set-options" type="button" title="Project, coach settings and how the draft that is open looks">This draft&rsquo;s options</button>
+    <span class="dd-bar-gap"></span>
+    <span class="dd-small dd-set-saved">Changes are saved as you make them</span>
+    <button class="dd-btn dd-btn-primary" data-close type="button" data-icon="close">Close</button>
+  </div>
+  <div class="dd-set-body">
+    <nav class="dd-set-nav" id="dd-set-nav" aria-label="Settings sections"></nav>
+    <div class="dd-set-content">
+    <section class="dd-sheet-section dd-set-group" id="dd-set-screen" data-feature="set-screen">
+      <h2>Screen</h2>
+      <div class="dd-grid">
+        <label>Colours
+          <select id="dd-theme"></select>
+        </label>
+        <label>Writing area
+          <select id="dd-editor-kind">
+            <option value="plain">Plain text (shows formatting marks such as **bold**)</option>
+            <option value="word">Word-like (a trial: looks like a document)</option>
+          </select>
+        </label>
+      </div>
+      <p class="dd-small">Only changes the screen. Downloads, Word files and what is sent to the coach stay the same. Both keep the same draft, so you can switch at any time. The Word-like one shows bold, headings, lists, tables and footnotes as they look, with no marks.</p>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-word" data-feature="set-word">
+      <h2>Word and clipboard</h2>
+      <p class="dd-small">When you paste text with formatting, such as from Word, Sports Reporter asks how to paste it. If you ticked "Don't ask again", this brings the question back.</p>
+      <button type="button" class="dd-btn dd-btn-quiet" id="dd-paste-reset">Ask again before rich paste</button>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-diag" data-feature="set-diag">
+      <h2>Connection diagnostics</h2>
+      <p class="dd-small">Direct requests stay in Sports Reporter history. Signing in with ChatGPT does not create a chat in your sidebar. Local diagnostics include timing, provider and counts. They exclude writing, replies and keys.</p>
+      <button type="button" class="dd-btn dd-btn-quiet" id="dd-logs">View or export log</button>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-ai-section" data-feature="set-ai">
+      <h2>How you use AI</h2>
+      <fieldset class="dd-sub dd-ai-modes">
+        <legend class="dd-sr">How Sports Reporter reaches the AI</legend>
+        <label class="dd-ai-mode"><input type="radio" name="dd-ai-mode" value="paste"/> <strong>Copy and paste</strong> <span class="dd-small">(recommended) Sports Reporter copies the prompt and opens your own AI chat. You paste the reply back. Nothing is sent from Sports Reporter.</span></label>
+        <label class="dd-ai-mode"><input type="radio" name="dd-ai-mode" value="signin"/> <strong>Sign in with an AI service</strong> <span class="dd-small">OpenRouter (free and paid models), or your ChatGPT Plus or Pro plan in the desktop app. Sports Reporter sends the prompt for you and the reply appears under Feedback.</span></label>
+        <label class="dd-ai-mode"><input type="radio" name="dd-ai-mode" value="apikey"/> <strong>Use an API key</strong> <span class="dd-small">Your own key for OpenAI, Anthropic, Google or OpenRouter, or a model on your own computer (Ollama).</span></label>
+      </fieldset>
+
+      <div class="dd-ai-box" id="dd-ai-paste">
+        <div class="dd-grid">
+          <label>Your AI chat
+            <select id="dd-chat-app">
+              <option value="chatgpt">ChatGPT</option>
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+              <option value="copilot">Microsoft Copilot</option>
+              <option value="lechat">Le Chat (Mistral)</option>
+              <option value="custom">Another chat (your own link)</option>
+              <option value="none">Just copy (don't open a chat)</option>
+            </select>
+          </label>
+          <label id="dd-chat-url-wrap" hidden>Link to your chat
+            <input id="dd-chat-url" type="url" maxlength="300" placeholder="https://…"/>
+          </label>
+        </div>
+        <p class="dd-small">"Copy and open" copies the prompt and opens a new chat in your browser. Paste it there (Ctrl+V), and paste the coach's reply back under Feedback.</p>
+      </div>
+
+      <div class="dd-ai-box" id="dd-ai-signin" hidden>
+        <div class="dd-radio-row">
+          <label><input type="radio" name="dd-signin-provider" value="openrouter"/> OpenRouter</label>
+          <label><input type="radio" name="dd-signin-provider" value="chatgpt"/> <span id="dd-cg-label">ChatGPT</span></label>
+        </div>
+        <div id="dd-or-box">
+          <p class="dd-small">OpenRouter gives one account for many AI models, including some free ones. Signing in gives Sports Reporter a key tied to your account, which you can limit or delete on OpenRouter.</p>
+          <p class="dd-ai-state" id="dd-or-state"></p>
+          <div class="dd-sheet-buttons">
+            <button class="dd-btn dd-btn-primary" id="dd-or-signin" type="button">Sign in with OpenRouter</button>
+            <button class="dd-btn dd-btn-quiet" id="dd-or-signout" type="button" hidden>Sign out</button>
+          </div>
+          <div class="dd-model-row">
+            <label>Model <select id="dd-or-model"></select></label>
+            <input id="dd-or-model-other" type="text" class="dd-model-other" placeholder="Model name, then Enter" hidden/>
+            <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-or-load" type="button">Load the list</button>
+          </div>
+        </div>
+        <div id="dd-cg-box" hidden>
+          <p class="dd-small">Uses your ChatGPT Plus or Pro plan instead of a separate bill, through OpenAI's "Sign in with ChatGPT" for open-source and locally run apps. Use counts towards your plan's limits.</p>
+          <p class="dd-ai-state" id="dd-cg-state"></p>
+          <div class="dd-sheet-buttons">
+            <button class="dd-btn dd-btn-primary" id="dd-cg-signin" type="button">Continue with ChatGPT</button>
+            <button class="dd-btn dd-btn-quiet" id="dd-cg-signout" type="button" hidden>Sign out</button>
+          </div>
+          <div class="dd-model-row" id="dd-cg-model-row">
+            <label>Model <select id="dd-cg-model"></select></label>
+            <input id="dd-cg-model-other" type="text" class="dd-model-other" placeholder="Model name, then Enter" hidden/>
+            <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-cg-load" type="button">Load the list</button>
+          </div>
+        </div>
+        <div class="dd-sheet-buttons"><button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-signin-test" type="button">Test (sends a one-line message)</button></div>
+        <p class="dd-status" id="dd-signin-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="dd-ai-box" id="dd-ai-apikey" hidden>
+        <div class="dd-grid">
+          <label>Provider
+            <select id="dd-api-provider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="google">Google (Gemini)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="ollama">Ollama (on your own computer)</option>
+            </select>
+          </label>
+          <label id="dd-api-key-row">API key
+            <span class="dd-key-row">
+              <input id="dd-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"/>
+              <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-api-key-show" type="button">Show</button>
+              <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-api-key-forget" type="button">Forget key</button>
+            </span>
+          </label>
+          <label id="dd-ollama-row" hidden>Ollama address
+            <input id="dd-ollama-base" type="text" maxlength="200"/>
+          </label>
+        </div>
+        <p class="dd-small" id="dd-api-hint"></p>
+        <p class="dd-small dd-note-warn" id="dd-ollama-web" hidden></p>
+        <div class="dd-model-row">
+          <label>Model <select id="dd-api-model"></select></label>
+          <input id="dd-api-model-other" type="text" class="dd-model-other" placeholder="Model name, then Enter" hidden/>
+          <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-api-load" type="button">Load the list</button>
+          <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-api-test" type="button">Test (sends a one-line message)</button>
+        </div>
+        <p class="dd-small" id="dd-key-where"></p>
+        <p class="dd-status" id="dd-api-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <p class="dd-note" id="dd-ai-safety" hidden>With sign-in or an API key, Sports Reporter sends your writing and settings to that AI service, under its terms and privacy policy, and any cost is charged to your account there. These options are meant for adults, or for younger writers with a parent's or guardian's agreement. Follow your newsroom or course rules on AI use. If a request fails, you can always copy the prompt into a chat instead.</p>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-defaults" data-feature="set-defaults">
+      <h2>Defaults for every draft</h2>
+      <p class="dd-small">A draft can change these in its own Options.</p>
+      <div class="dd-grid">
+        <label>English
+          <select id="dd-def-english">
+            <option>UK English</option>
+            <option>US English</option>
+            <option>Canadian English</option>
+            <option>Australian English</option>
+          </select>
+        </label>
+        <label>You are
+          <select id="dd-def-level"></select>
+        </label>
+      </div>
+      <label class="dd-check"><input type="checkbox" id="dd-def-eal"/> English is an additional language for me (EAL mode: clearer explanations, the ideas stay the same)</label>
+      <h3 class="dd-h3">How drafts look</h3>
+      <div class="dd-layout dd-layout-wide" data-layout-host="default"></div>
+    </section>
+    <section class="dd-sheet-section dd-set-group" data-feature="set-backup" id="dd-autobackup-section">
+      <h2>Storage and backup</h2>
+      <p class="dd-small" id="dd-storage-use" aria-live="polite"></p>
+      <button id="dd-manage-storage" class="dd-btn" type="button">Manage storage</button>
+      <h3 class="dd-h3">Automatic backup to a folder</h3>
+      <p class="dd-small" id="dd-autobackup-web">In the desktop app, Sports Reporter can keep a backup of all your drafts in a folder you choose, such as a OneDrive, Google Drive or Dropbox folder, so it is copied to your other computers too. In a browser, use Back up all drafts at the top of the Drafts page.</p>
+      <div id="dd-autobackup-desk" hidden>
+        <p class="dd-small">Sports Reporter writes a ZIP named after this library when you save a version, switch libraries or close the app. It keeps the latest backup and up to 14 dated copies. Each holds every draft, with a readable copy of each draft's text, versions and AI-use record. Restore one with Restore a backup, at the top of the Drafts page.</p>
+        <p class="dd-ai-state" id="dd-autobackup-state"></p>
+        <div class="dd-sheet-buttons">
+          <button class="dd-btn dd-btn-quiet" id="dd-autobackup-choose" type="button">Choose a folder…</button>
+          <button class="dd-btn dd-btn-quiet" id="dd-autobackup-now" type="button" hidden>Back up now</button>
+          <button class="dd-btn dd-btn-quiet" id="dd-autobackup-off" type="button" hidden>Stop backing up</button>
+        </div>
+      </div>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-simple">
+      <h2>Simple view</h2>
+      <p class="dd-small">The simple view hides parts of Sports Reporter that a writer does not need yet. Nothing is hidden for now: this is where a parent, teacher or editor will later choose what to show. Untick a part to hide it while the simple view is on.</p>
+      <label class="dd-check"><input type="checkbox" id="dd-simple-on"/> Use the simple view</label>
+      <div id="dd-feature-table" class="dd-feature-table"></div>
+      <button class="dd-btn dd-btn-quiet dd-btn-small" id="dd-feature-reset" type="button">Show everything again</button>
+    </section>
+    </div>
+  </div>
+  <button class="dd-set-top" id="dd-set-top" type="button" hidden title="Back to the top of Settings">&uarr; Top</button>
+</div>
+
+<!-- The AI-use record, read in the app; Print, Download (.md) and Save as a web page. -->
+<div class="dd-overlay" id="dd-record" hidden>
+  <div class="dd-sheet dd-record-sheet" role="dialog" aria-modal="true" aria-labelledby="dd-record-heading">
+    <div class="dd-sheet-head">
+      <h1 id="dd-record-heading">AI-use record</h1>
+      <span class="dd-bar-gap"></span>
+      <button class="dd-btn dd-btn-small" id="dd-record-print" type="button">Print</button>
+      <button class="dd-btn dd-btn-small" id="dd-record-md" type="button" title="The same record as a Markdown (.md) file">Download .md</button>
+      <button class="dd-btn dd-btn-small" id="dd-record-html" type="button" title="One .html file that opens in any browser">Save as a web page</button>
+      <button class="dd-btn dd-btn-primary" data-close type="button">Close</button>
+    </div>
+    <div class="dd-record-body dd-fb-body" id="dd-record-body" tabindex="0"></div>
+  </div>
+</div>
+
+<!-- The analysis report: one page about this draft, for the student or a teacher. Shown in a frame
+     with no scripts; Print and Save as a web page (the same page as one .html file). -->
+<div class="dd-overlay" id="dd-report" hidden>
+  <div class="dd-sheet dd-report-sheet" role="dialog" aria-modal="true" aria-labelledby="dd-report-heading">
+    <div class="dd-sheet-head">
+      <h1 id="dd-report-heading">Analysis report</h1>
+      <span class="dd-bar-gap"></span>
+      <button class="dd-btn dd-btn-small" id="dd-report-print" type="button">Print</button>
+      <button class="dd-btn dd-btn-small" id="dd-report-html" type="button" title="One .html file that opens in any browser, to keep or send to your editor or teacher">Save as a web page</button>
+      <button class="dd-btn dd-btn-primary" data-close type="button">Close</button>
+    </div>
+    <p class="dd-small dd-report-lead">Made from what Sports Reporter has saved for this draft. Nothing is sent to an AI. You choose whether to share it.</p>
+    <iframe class="dd-report-frame" id="dd-report-frame" title="Analysis report" sandbox="allow-same-origin allow-modals"></iframe>
+  </div>
+</div>
+
+<!-- About Draft Desk (Help > About): version, new versions, what's new and what it is made with. -->
+<div class="dd-overlay" id="dd-about" hidden>
+  <div class="dd-sheet dd-about" role="dialog" aria-modal="true" aria-labelledby="dd-about-heading">
+    <div class="dd-sheet-head">
+      <h1 id="dd-about-heading">About Sports Reporter</h1>
+      <span class="dd-bar-gap"></span>
+      <button class="dd-btn dd-btn-primary" data-close type="button">Close</button>
+    </div>
+    <div class="dd-about-head">
+      <p class="dd-about-version"><strong>Sports Reporter <span id="dd-about-version"></span></strong> <span class="dd-pill" id="dd-about-edition"></span></p>
+      <p class="dd-small" id="dd-about-release"></p>
+      <p>Write in your own editor, ask an AI coach about your writing, and keep its feedback beside your draft. The coach explains; you make every change yourself.</p>
+    </div>
+    <section class="dd-sheet-section">
+      <h2>New versions</h2>
+      <div class="dd-check-row">
+        <button class="dd-btn" id="dd-check-btn" type="button" title="Ask GitHub, where Sports Reporter is published, for the newest version">Check for new versions</button>
+        <p class="dd-small" id="dd-check-line" aria-live="polite" hidden><span id="dd-check-text"></span> <a id="dd-check-link" href="https://markbeachill.github.io/sports-reporter-tools/app/#desktop" target="_blank" rel="noopener" hidden>Download it from the website</a></p>
+      </div>
+    </section>
+    <section class="dd-sheet-section">
+      <h2>What&rsquo;s new</h2>
+      <div class="dd-about-changes" data-dd-changes></div>
+    </section>
+    <section class="dd-sheet-section">
+      <h2>Made with</h2>
+      <ul class="dd-credits">
+        <li><strong>CodeMirror 6</strong>, Marijn Haverbeke and others: the editor. MIT licence.</li>
+        <li><strong>Atkinson Hyperlegible Next</strong>, Braille Institute of America: the easy-to-read font. SIL Open Font License 1.1.</li>
+        <li data-desktop-only hidden><strong>Electron</strong> and <strong>electron-builder</strong>: the desktop app and its installers. MIT licence.</li>
+        <li>The coaching prompts are <strong>Sports Reporter Tools</strong> by Mark Beachill. The editor is <strong>Draft Desk</strong>, from the same family.</li>
+      </ul>
+      <p class="dd-small"><a href="https://markbeachill.github.io/sports-reporter-tools/app/" target="_blank" rel="noopener">Sports Reporter website</a> · <a href="guide.html" target="_blank" rel="noopener">How to use Sports Reporter</a> · <a href="https://github.com/markbeachill/sports-reporter-tools" target="_blank" rel="noopener">Source on GitHub</a></p>
+    </section>
+  </div>
+</div>
+
+<div class="dd-toast" id="dd-toast" role="status" aria-live="polite" hidden><span id="dd-toast-text"></span><button class="dd-btn dd-btn-small" id="dd-toast-action" type="button" hidden></button><button class="dd-toast-close" id="dd-toast-close" type="button" aria-label="Close message">&times;</button></div>
+
+<noscript><p class="dd-noscript">Sports Reporter needs JavaScript. You can still <a href="../downloads/">download the prompts</a> and use them in any AI chat.</p></noscript>
+
+<script src="../prompt-libraries/app/app_prompts.js"></script>
+<script src="js/releases.js"></script>
+<script src="js/updates.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/connect.js"></script>
+<script src="js/sentences.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/builtin-voice.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/handoff.js"></script>
+<script src="js/diff.js"></script>
+<script src="js/format.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/docx.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/word.js"></script>
+<script src="js/review.js"></script>
+<script src="js/report.js"></script>
+<script src="js/revisions.js"></script>
+<script src="js/store.js"></script>
+<script src="vendor/zip.min.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/features.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/product-labels.js"></script>
+<script src="js/catalogue.js"></script>
+<script src="js/identity.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
