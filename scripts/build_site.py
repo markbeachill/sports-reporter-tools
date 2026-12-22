@@ -190,6 +190,13 @@ def pages():
 <p class="lead">Write on the left, read the feedback on the right, and make every change yourself.</p>
 <p class="row"><a class="btn" href="../draft-desk/app.html">Open Sports Reporter</a> <a class="btn alt" href="../draft-desk/app.html#practice">Try a practice piece</a> <a href="../draft-desk/guide.html">Read the guide</a></p>
 <figure class="wide"><img src="../img/app-feedback.png" width="1366" height="820" alt="The app with a made-up match report on the left and the coach's feedback on the right."><figcaption>Feedback beside the draft. The report is made up.</figcaption></figure>
+<h2 id="screens">See the screens</h2>
+<div class="screens">
+<figure><a href="../img/screen-choose.png"><img src="../img/screen-choose.png" width="1280" height="720" loading="lazy" alt="The list of tools beside a match report."></a><figcaption>Choose the tool for your piece.</figcaption></figure>
+<figure><a href="../img/screen-send.png"><img src="../img/screen-send.png" width="1280" height="720" loading="lazy" alt="Buttons to copy the prompt or open an AI chat."></a><figcaption>Send it to your own AI chat.</figcaption></figure>
+<figure><a href="../img/screen-history.png"><img src="../img/screen-history.png" width="1280" height="720" loading="lazy" alt="A list of saved versions, what was sent and the feedback."></a><figcaption>Look back at each version and what the coach said.</figcaption></figure>
+</div>
+<p>The pieces in these pictures are made up. <a href="https://markbeachill.github.io/ui-review/ui-review/sports-reporter/">See every screen</a></p>
 <h2>What it does</h2>
 <ul><li>Builds the prompt for the tool you choose, with your piece in it. You paste it into your own AI chat, or let the app send it if you sign in or add your own key in Settings. <a href="../draft-desk/how-to-use-ai.html">Which should I choose?</a></li>
 <li>Keeps each reply with the version of the draft it was about.</li>

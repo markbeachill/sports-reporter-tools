@@ -1,11 +1,11 @@
 {
   "source": "markbeachill/desktop-platform",
-  "commit": "4164b99db88612da1913a63253c22c4d4619eac9",
+  "commit": "dfee98f34620497fc596955da4efb210c7f5cded",
   "files": {
     "Copy-to-Website.cmd": "fde1c1fb30e34e8f8f4855e4cb64e62adac3c4905a1fb98679bb132824168016",
-    "README.md": "169a892925e42bd2472f9e3dee8dcd1300158e462861be0cb7fa4b043e848368",
+    "README.md": "f537b116f8098b9dec3f62cc3c563ab12c547ab63eb2258dbe4d29e434ce3c09",
     "Review.cmd": "362f12943f03e293c76c53fbbbdd57629429be567c9d421cde4107898cf7f08b",
-    "capture.mjs": "e8a166f7f9146661ba73c058544cf1689df5b1550530e3a6a4c56aa60e6aded9",
+    "capture.mjs": "dd86b5bc107b33dd51b17a43ba00937e7e9e9711eec6fb9a2ecf970df0166049",
     "gallery.html": "008647c1bb046296dd8ad56138fb90e99067e881587344b251de2c94acc636c7",
     "inventory.mjs": "7263ab77e21c0149567045daac7e44025d74f8a59e1a7fb552e26ecf4466b423",
     "map.py": "ee7ac9547cdbe3fd80c015ae9cce5b842fa0234d7572a004a7e64bc1870ef051",

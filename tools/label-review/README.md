@@ -1,10 +1,11 @@
 # Screen review
 
-One tool takes pictures of an app's screens with made-up writing, for four jobs:
+One tool takes pictures of an app's screens with made-up writing, for five jobs:
 
 - **Look over the screens yourself.** It opens a page with every screen, a box for notes and the wording behind each label.
 - **Put the pictures online**, in the [UI Review galleries](https://markbeachill.github.io/ui-review/).
 - **Let an AI assistant look through the screens** by reading `screens.txt`, a plain-text list of every screen and the words on it, without opening each picture or running anything.
+- **Refresh the few pictures on each app's own website**, such as Draft Desk's guide.
 - **Take the pictures again without using AI.** It runs on your computer. Nothing is sent to an AI service.
 
 It covers TutorPrompts with Draft Desk, Writing Doctor, Sports Reporter and Reflective Writer. Draft Desk also has its own [detailed screens](https://github.com/markbeachill/tutorprompts/blob/main/tools/label-review/draft-desk/README.md).
@@ -58,7 +59,7 @@ A label found in a page's text may be off screen, so it is not proof that it is 
 | --- | --- |
 | `--check` | Checks the list of screens and the review page without a browser |
 | `--steady` | Only measures Draft Desk's Steadiness |
-| `--guide` | Takes the pictures in Draft Desk's guide again and puts them in `docs/draft-desk/img/` |
+| `--guide` | Takes the pictures the app's own website shows and puts them in place. `product.json` lists them under `pictures` |
 
 After a complete run, `python tools/label-review/test-export.py` tests the website copy and its safeguards in a temporary folder.
 
@@ -73,4 +74,4 @@ If you type `PUBLISH`, it copies [the gallery repository](https://github.com/mar
 - `--site-root "C:\path"` copies into a website folder you have prepared, and does not ask.
 - `--from "Label review/after"` uses another report.
 
-The full galleries belong in the gallery repository, not in the apps' repositories: every retake would add megabytes to their history.
+The full galleries belong in the gallery repository. An app's repository keeps only the few pictures its website shows: every retake would add megabytes to their history.
