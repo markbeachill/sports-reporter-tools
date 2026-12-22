@@ -138,6 +138,7 @@ export default {
         "draft-desk": "sports-reporter",
       },
     },
+    "js/archive.js": { strings: { "draft-desk-backup-staging": "sports-reporter-backup-staging" } },
     "js/theme.js": { strings: { "draftDesk.theme": "sportsReporter.theme" } },
     "js/connect.js": { strings: { "draftDesk.keys.v1": "sportsReporter.keys.v1", "draftDesk.openrouterSignIn": "sportsReporter.openrouterSignIn" } },
     "js/app.js": {
