@@ -8,6 +8,11 @@
   "catalogue": "docs/draft-desk/js/catalogue.js",
   "bundle": "docs/prompt-libraries/app/app_prompts.js",
   "engine": "desk",
+  "pictures": {
+    "laptop-choose-report": "docs/img/screen-choose.png",
+    "laptop-send-report": "docs/img/screen-send.png",
+    "laptop-history-report": "docs/img/screen-history.png"
+  },
   "sources": [
     "docs/index.html",
     "docs/draft-desk/app.html",

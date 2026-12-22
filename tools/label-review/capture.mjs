@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync,spawn} from 'node:child_process'
 import {existsSync,readFileSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs'
 import {cpus} from 'node:os'
-import {resolve,join,extname,sep} from 'node:path'
+import {resolve,join,dirname,extname,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 import {Script} from 'node:vm'
@@ -20,7 +20,8 @@ const detail=cfg.detail?await import(pathToFileURL(join(root,cfg.detail,'detail.
 const sizes={desktop:[1440,900],laptop:[1280,720],ipad:[1024,768],dark:[1440,900]}
 const gallery=()=>read(join(here,'gallery.html'))
 if(v.check){
-  plan(scenes,Object.keys(sizes),sizes,apps)
+  const all=new Set(plan(scenes,Object.keys(sizes),sizes,apps).map(r=>r.id))
+  for(const [id,path] of Object.entries(cfg.pictures||{}))if(!all.has(id)||!existsSync(join(root,path)))throw Error('Website picture '+id+' or '+path+' is missing')
   new Script(gallery().split('<script>')[1].split('</script>')[0].replace('/*REPORT*/','{}'))
   const checked=detail?await detail.check():''
   console.log('Checked '+scenes.length+' screens and the gallery'+(checked&&'. '+checked))
@@ -48,9 +49,11 @@ if(wanted.length){
   if(unknown.length)throw Error('Unknown screen: '+unknown.join(', '))
   selected=selected.filter(s=>wanted.some(w=>matches(s,w)))
 }
-if((v.guide||v.steady)&&!detail)throw Error('This product has no detailed screens')
+if(v.steady&&!detail)throw Error('This product has no detailed screens')
+// The pictures this product's own website shows: {capture ID: file}.
+const pictures=cfg.pictures||{}
 let planned=plan(selected,devices,sizes,apps)
-if(v.guide)planned=plan(scenes,Object.keys(sizes),sizes,apps).filter(r=>Object.hasOwn(detail.guide,r.id))
+if(v.guide)planned=plan(scenes,Object.keys(sizes),sizes,apps).filter(r=>Object.hasOwn(pictures,r.id))
 if(v.steady)planned=[]
 else if(!planned.length)throw Error('No mapped scene. Check map.py --find and add coverage.')
 const partial=v.quick||v.label||wanted.length||v.guide||v.steady
@@ -231,8 +234,12 @@ flush()
 const failed=planned.filter(r=>r.errors.length).length
 console.log('Total '+planned.length+' | Failed '+failed)
 if(v.guide){
-  if(failed)throw Error('The guide pictures were not copied because a screen failed')
-  console.log(detail.copyGuide(out))
+  if(failed)throw Error('The website pictures were not copied because a screen failed')
+  for(const [id,path] of Object.entries(pictures)){
+    mkdirSync(dirname(join(root,path)),{recursive:true})
+    writeFileSync(join(root,path),readFileSync(join(out,id+'.png')))
+  }
+  console.log('Copied '+planned.length+' pictures into the website')
 }
 console.log(join(out,'index.html'))
 if(v.open){
