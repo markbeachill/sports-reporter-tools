@@ -84,8 +84,9 @@ jobs:
         shell: pwsh
         run: |
           $env:DRAFT_DESK_SMOKE = "1"
-          $process = Start-Process -FilePath ".\dist\win-unpacked\Sports Reporter Desktop.exe" -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "The packaged app did not start (exit code $($process.ExitCode))" }
+          $process = Start-Process -FilePath ".\dist\win-unpacked\Sports Reporter Desktop.exe" -Wait -PassThru -RedirectStandardOutput smoke.txt
+          Get-Content smoke.txt
+          if ($process.ExitCode -ne 0 -or -not (Select-String -Path smoke.txt -Pattern "smoke test passed" -Quiet)) { throw "The packaged app did not start (exit code $($process.ExitCode))" }
       - uses: actions/upload-artifact@v4
         with:
           name: sports-reporter-${{ matrix.target }}
