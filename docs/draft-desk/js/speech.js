@@ -109,37 +109,72 @@
     ],
   };
   const BUILTIN_PREFIX = "builtin:";
-  const GROUPS = {
-    builtin: "Built-in voices (on this computer)",
-    local: "On this computer",
-    natural: "Natural voices (online)",
-    online: "Other online voices",
+  /* The types of voice, in the order Choose a voice shows them. stars (out of 5) are our own
+     estimate of how natural they sound. */
+  const KINDS = {
+    builtin: { title: "Downloaded voice", stars: 4, start: "Slow to start", sent: false },
+    narrator: { title: "Narrator voices", stars: 4, start: "Starts fast", sent: false },
+    local: { title: "Computer voice", stars: 2, start: "Starts fast", sent: false },
+    natural: { title: "Natural online voices", stars: 5, start: "Starts fast", sent: true },
+    online: { title: "Other online voices", stars: 3, start: "Starts fast", sent: true },
   };
+  const REGIONS = { US: "US", GB: "UK", AU: "Australia", CA: "Canada", IE: "Ireland", NZ: "New Zealand", IN: "India", ZA: "South Africa" };
+
+  /* A voice's own name, without the maker, language and other labels the system adds:
+     "Microsoft Sonia Online (Natural) - English (United Kingdom)" is "Sonia". The country is
+     added when it is not the student's English. */
+  function shortName(name, lang, english) {
+    const own = String(name || "")
+      .replace(/^(?:Microsoft|Google)\s+/, "")
+      .replace(/\s+-\s+English.*$/, "")
+      .replace(/\s+(?:Online|Desktop|Mobile)\b/g, "")
+      .replace(/\s*\(Natural\)/i, "")
+      .trim();
+    const country = (String(lang || "").split(/[-_]/)[1] || "").toUpperCase();
+    const mine = (LANGS[english] || "en-GB").slice(3);
+    return !country || country === mine || /English/.test(own) ? own : `${own} (${REGIONS[country] || country})`;
+  }
+
+  /* Who gets the text when these voices read: "" when it stays on this computer. */
+  function sentTo(kind, list) {
+    if (!KINDS[kind].sent) return "";
+    const makers = [...new Set(list.map((c) => (/^(Microsoft|Google)\b/.exec(c.name) || [])[1] || "the voice's maker"))];
+    return makers.join(" or ") || "the voice's maker";
+  }
 
   /* The built-in speakers for an English, as voice choices. */
   function builtinVoices(english) {
     const want = LANGS[english] || "en-GB";
     const set = want === "en-US" || want === "en-CA" ? BUILTIN.us : BUILTIN.gb;
     const lang = set === BUILTIN.us ? "en-US" : "en-GB";
-    return set.map((b) => ({ name: BUILTIN_PREFIX + b.id, label: `${b.name} (built-in)`, lang, kind: "builtin", online: false, id: b.id, voice: null }));
+    return set.map((b) => ({ name: BUILTIN_PREFIX + b.id, label: b.name, lang, kind: "builtin", online: false, id: b.id, voice: null }));
   }
+
+  // Apple's joke voices (bells, a cello, a robot), which nobody wants their essay read in. The
+  // list is readium/speech's; a voice is known by its English name or its id.
+  const NOVELTY = ["Albert", "Bad News", "Bahh", "Bells", "Boing", "Bubbles", "Cellos", "Good News", "Jester", "Organ", "Superstar", "Trinoids", "Whisper", "Wobble", "Zarvox"];
+  const NOVELTY_ID = /^com\.apple\.speech\.synthesis\.voice\.(?:Albert|BadNews|Bahh|Bells|Boing|Bubbles|Cellos|GoodNews|Hysterical|Organ|Princess|Trinoids|Whisper|Deranged|Zarvox)$/i;
+  const novelty = (v) => v.localService !== false && (NOVELTY.includes(v.name) || NOVELTY_ID.test(v.voiceURI || ""));
 
   /* The voices worth offering for an English. With opts.builtin (the built-in voice is on this
      computer) its speakers come first; then, for the student's English before other Englishes:
-     voices on this computer, natural online voices (Edge's "Microsoft … Online (Natural)",
+     Windows' Narrator voices (there only with a free add-on), other voices on this computer,
+     natural online voices (Edge's "Microsoft … Online (Natural)",
      which sound like Word's Read Aloud), other online voices; then by name.
-     Each is {name, label, lang, kind, online, voice}; kind is builtin, local, natural or online. */
+     Each is {name, label, lang, kind, online, voice}; label is the short name, and kind one of
+     KINDS. */
   function voiceChoices(voices, english, opts) {
     const want = (LANGS[english] || "en-GB").toLowerCase();
-    const rank = { builtin: 0, local: 1, natural: 2, online: 3 };
+    const rank = { builtin: 0, narrator: 1, local: 2, natural: 3, online: 4 };
     const list = (voices || [])
-      .filter((v) => v && /^en([-_]|$)/i.test(v.lang || ""))
+      .filter((v) => v && /^en([-_]|$)/i.test(v.lang || "") && !novelty(v))
       .map((v) => {
         const online = v.localService === false;
-        const kind = !online ? "local" : /\bnatural\b/i.test(v.name || "") ? "natural" : "online";
-        return { name: v.name, label: v.name + (online ? " (online)" : ""), lang: v.lang, kind, online, voice: v };
+        const natural = /\bnatural\b/i.test(v.name || "");
+        const kind = online ? (natural ? "natural" : "online") : natural ? "narrator" : "local";
+        return { name: v.name, label: shortName(v.name, v.lang, english), lang: v.lang, kind, online, voice: v };
       });
-    const score = (c) => (c.kind === "builtin" || c.lang.replace("_", "-").toLowerCase() === want ? 0 : 4) + rank[c.kind];
+    const score = (c) => (c.kind === "builtin" || c.lang.replace("_", "-").toLowerCase() === want ? 0 : 5) + rank[c.kind];
     const sorted = list.sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name));
     return (opts && opts.builtin ? builtinVoices(english) : []).concat(sorted);
   }
@@ -164,7 +199,15 @@
   function voiceTip(list, chosen) {
     if (!chosen || chosen.kind !== "local") return "";
     if (!(list || []).some((c) => c.kind === "natural")) return "";
-    return "This browser also has natural voices that sound like Word's Read Aloud. They are online: choose Better voices… under Voice.";
+    return "This browser also has natural voices that sound like Word's Read Aloud. They are online: press the Voice button to choose one.";
+  }
+
+  /* How full to draw the bar while a voice gets ready, 0 to 1: how long it has taken against
+     how long it usually takes on this computer. It slows down rather than claim to be finished. */
+  function waitShare(elapsed, expected) {
+    if (!(expected > 0) || !(elapsed > 0)) return 0;
+    const x = elapsed / expected;
+    return x <= 1 ? 0.9 * x : 0.9 + 0.09 * (1 - Math.exp(1 - x));
   }
 
   /* "Sentence 3 of 12 (paragraph 2)". */
@@ -174,5 +217,5 @@
     return `Sentence ${i + 1} of ${list.length} (paragraph ${u.para})`;
   }
 
-  return { RATES, LANGS, BUILTIN, GROUPS, cleanRate, sayable, units, startAt, paragraphRange, builtinVoices, voiceChoices, pickVoice, voiceTip, where };
+  return { RATES, LANGS, BUILTIN, KINDS, shortName, sentTo, cleanRate, sayable, units, startAt, paragraphRange, builtinVoices, voiceChoices, pickVoice, voiceTip, waitShare, where };
 });

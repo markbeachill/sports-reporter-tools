@@ -192,10 +192,11 @@
         <button class="dd-btn dd-btn-small" id="dd-read-para" type="button" data-icon="speakPara" title="Read just the paragraph of the sentence that is highlighted">This paragraph</button>
         <span class="dd-bar-gap"></span>
         <label class="dd-reader-pick">Speed <select id="dd-read-rate"></select></label>
-        <label class="dd-reader-pick">Voice <select id="dd-read-voice"></select></label>
+        <span class="dd-reader-pick">Voice <button class="dd-btn dd-btn-small" id="dd-read-voice" type="button" aria-haspopup="dialog" title="Choose a voice, and hear a sample of each"></button></span>
       </div>
       <div class="dd-reader-bar dd-reader-line">
         <span class="dd-reader-where" id="dd-read-where" aria-live="polite"></span>
+        <span class="dd-reader-wait" id="dd-read-wait" hidden><span class="dd-spin" aria-hidden="true"></span><span id="dd-read-wait-text" role="status"></span><progress id="dd-read-wait-bar" max="1" aria-label="Getting the voice ready"></progress></span>
         <span class="dd-reader-note" id="dd-read-note"></span>
         <span class="dd-bar-gap"></span>
         <button class="dd-btn dd-btn-small" id="dd-read-edit" type="button" title="Stop reading and put your cursor at the start of this sentence">Edit here</button>
@@ -723,6 +724,16 @@
       </div>
 
       <p class="dd-note" id="dd-ai-safety" hidden>With sign-in or an API key, Sports Reporter sends your writing and settings to that AI service, under its terms and privacy policy, and any cost is charged to your account there. These options are meant for adults, or for younger writers with a parent's or guardian's agreement. Follow your newsroom or course rules on AI use. If a request fails, you can always copy the prompt into a chat instead.</p>
+    </section>
+    <section class="dd-sheet-section dd-set-group" id="dd-set-read" data-feature="set-read">
+      <h2>Read aloud</h2>
+      <p class="dd-small">The voice that reads your draft (Write, Read aloud) and the coach's feedback (Play on each reply).</p>
+      <div class="dd-grid">
+        <div class="dd-set-voice">Voice <span><span id="dd-set-voice-name"></span> <button class="dd-btn dd-btn-small" id="dd-set-voice" type="button" aria-haspopup="dialog">Choose voice…</button></span></div>
+        <label>Speed <select id="dd-set-rate"></select></label>
+      </div>
+      <p class="dd-small" id="dd-set-voice-note"></p>
+      <div class="dd-voices" id="dd-set-builtin"></div>
     </section>
     <section class="dd-sheet-section dd-set-group" id="dd-set-screen" data-feature="set-screen">
       <h2>Screen</h2>
