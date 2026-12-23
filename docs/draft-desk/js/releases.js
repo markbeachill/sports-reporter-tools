@@ -9,6 +9,17 @@
 // - date: "14 December 2026"; changes: one line each, saying what the student can now do.
 window.DraftDeskReleases = [
   {
+    "version": "0.3.1",
+    "tag": "desktop-v0.3.1",
+    "date": "23 December 2026",
+    "minor": true,
+    "headline": "Minor updates: the downloaded voice stops less often",
+    "changes": [
+      "The downloaded voice now gets several sentences ready ahead, so it pauses less between them. In the desktop app it also uses more of your computer's power, so it is quicker.",
+      "Choose a voice no longer tells you how to add Windows' Narrator voices. Windows does not let Sports Reporter or most browsers use them."
+    ]
+  },
+  {
     "version": "0.3.0",
     "tag": "desktop-v0.3.0",
     "date": "23 December 2026",
