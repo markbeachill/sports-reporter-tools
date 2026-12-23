@@ -5,8 +5,9 @@
    downloads the model (about 90 MB, from Hugging Face) and ONNX Runtime's WebAssembly file
    (about 20 MB, from jsDelivr); both are kept in the browser's Cache Storage, so later it works
    offline. Messages in: {type: "load"} and {type: "say", id, text, voice, speed}. Messages out:
-   {type: "progress", file, loaded, total}, {type: "ready"}, {type: "audio", id, audio, rate} and
-   {type: "error", id, message}. */
+   {type: "progress", file, loaded, total}, {type: "starting"} (the model file is here and is being
+   started), {type: "ready"} (whichever message asked for the model), {type: "audio", id, audio,
+   rate, ms} (ms: how long it took to make) and {type: "error", id, message}. */
 import { KokoroTTS, env } from "../vendor/kokoro.web.js";
 
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
@@ -56,13 +57,16 @@ function load() {
     ready = (async () => {
       const wasm = await cachedFile(WASM);
       env.wasmPaths = { wasm: URL.createObjectURL(wasm) };
-      return KokoroTTS.from_pretrained(MODEL, {
+      const tts = await KokoroTTS.from_pretrained(MODEL, {
         dtype: "q8",
         device: "wasm",
         progress_callback: (p) => {
           if (p && p.status === "progress") self.postMessage({ type: "progress", file: p.file, loaded: p.loaded, total: p.total });
+          else if (p && p.status === "done" && /\.onnx$/.test(p.file || "")) self.postMessage({ type: "starting" });
         },
       });
+      self.postMessage({ type: "ready" });
+      return tts;
     })();
     ready.catch(() => (ready = null));
   }
@@ -73,13 +77,15 @@ self.onmessage = async (e) => {
   const m = e.data || {};
   try {
     if (m.type === "load") {
+      const had = !!ready;
       await load();
-      self.postMessage({ type: "ready" });
+      if (had) self.postMessage({ type: "ready" });
     } else if (m.type === "say") {
       const tts = await load();
+      const from = performance.now();
       const out = await tts.generate(String(m.text || ""), { voice: m.voice, speed: Number(m.speed) || 1 });
       const audio = out.audio;
-      self.postMessage({ type: "audio", id: m.id, audio, rate: out.sampling_rate }, [audio.buffer]);
+      self.postMessage({ type: "audio", id: m.id, audio, rate: out.sampling_rate, ms: performance.now() - from }, [audio.buffer]);
     }
   } catch (err) {
     self.postMessage({ type: "error", id: m.id, message: String((err && err.message) || err) });

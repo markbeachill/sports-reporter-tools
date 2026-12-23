@@ -86,7 +86,8 @@
 
   /* The levels a draft can be written for (Options, and the default in Settings). A draft
      stores the id; "" means "use my default". The prompt gets the label and the line on how
-     to pitch the feedback (LEVEL fill-in). Ages make the school levels clear outside the UK. */
+     to pitch the feedback (LEVEL fill-in). `about` is shown to the student; `pitch`, where a
+     level has one, is the fuller line sent to the AI in its place. Ages make the school levels clear outside the UK. */
   const LEVELS = [
   {
     "id": "new",
@@ -126,7 +127,7 @@
      level is passed on as it is. */
   function levelLine(v) {
     const l = LEVELS.find((x) => x.id === levelId(v));
-    return l ? `${l.label}. Pitch the feedback for this level: ${l.about}` : String(v || "");
+    return l ? `${l.label}. Pitch the feedback for this level: ${l.pitch || l.about}` : String(v || "");
   }
 
   /* Turn the student's settings and chosen writing into fill-in values. */
