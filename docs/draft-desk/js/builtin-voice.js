@@ -7,7 +7,8 @@
    and kept in the browser's Cache Storage; Remove deletes it again.
 
    window.DraftDeskBuiltinVoice = {supported, isDownloaded(), download(onProgress), remove(),
-   isReady(), expect(text), speak(text, {voice, rate, onStage}), prefetch(text, {voice, rate})}.
+   isReady(), expect(text), speak(text, {voice, rate, onStage, ahead})}. ahead: the sentences
+   after this one, which are made while it is read.
    speak returns {done, cancel}: done resolves when the sentence has been read, or rejects with
    an Error. onStage is told "loading" (the model is starting, once each time the app is opened),
    "making" (the sentence's speech) and "playing". expect says about how many milliseconds
@@ -38,6 +39,9 @@
   let ready = false; // the model has started
   let loadFrom = 0; // when reading first asked for the model
   let stage = null; // the onStage of the sentence being waited for
+  let waitingFor = []; // the texts still to be made before that sentence is read
+  let lastEnd = 0; // when the last sentence finished
+  let slow = false; // this computer takes longer to make speech than to read it
   // How long this computer takes: {load: ms to start the model, perChar: ms to make a character}.
   const PACE = "dd-voice-pace";
 
@@ -61,9 +65,10 @@
   function expect(text) {
     const p = pace();
     if (!p.perChar || (!ready && !p.load)) return 0;
-    const all = (ready ? 0 : p.load) + p.perChar * String(text || "").length;
+    const texts = waitingFor.includes(text) ? waitingFor : [String(text || "")];
+    const all = (ready ? 0 : p.load) + p.perChar * texts.join("").length;
     // Already being made while the last sentence was read: only the rest of it.
-    return busy && busy.text === text ? Math.max(1000, all - (performance.now() - busy.from)) : all;
+    return busy && texts.includes(busy.text) ? Math.max(1000, all - (performance.now() - busy.from)) : all;
   }
 
   function start() {
@@ -93,6 +98,7 @@
         loadWaiters = [];
       } else if (m.type === "audio" && busy && busy.id === m.id) {
         if (m.ms && busy.text.length) learn("perChar", m.ms / busy.text.length);
+        if (m.ms) slow = m.ms > (m.audio.length / m.rate) * 1000;
         busy.resolve({ audio: m.audio, rate: m.rate });
         busy = null;
         next();
@@ -180,17 +186,15 @@
         queue.push({ id: nextId++, key, text, opts, resolve, reject });
       });
       next();
-      p.catch(() => made.delete(key));
+      p.then(
+        () => (waitingFor = waitingFor.filter((t) => t !== text)),
+        () => made.delete(key)
+      );
       made.set(key, p);
       // Keep only the last few sentences.
-      while (made.size > 6) made.delete(made.keys().next().value);
+      while (made.size > 10) made.delete(made.keys().next().value);
     }
     return made.get(key);
-  }
-
-  /* Start making the next sentence while this one is read, so there is no gap. */
-  function prefetch(text, opts) {
-    if (supported && text) make(text, opts).catch(() => {});
   }
 
   function speak(text, opts) {
@@ -199,12 +203,29 @@
     let finish = null;
     const tell = (name) => opts.onStage && !cancelled && opts.onStage(name);
     stage = tell;
-    // This sentence is wanted now: forget any others not started.
-    queue = queue.filter((job) => job.key === keyOf(text, opts) || !made.delete(job.key));
+    // This sentence is wanted now, then the ones after it: forget any others not started.
+    const ahead = (opts.ahead || []).filter(Boolean);
+    const wanted = [text, ...ahead].map((t) => keyOf(t, opts));
+    queue = queue.filter((job) => wanted.includes(job.key) || !made.delete(job.key));
+    const mine = queue.findIndex((job) => job.key === wanted[0]);
+    if (mine > 0) queue.unshift(...queue.splice(mine, 1));
+    const first = make(text, opts);
+    const others = ahead.map((t) => make(t, opts));
+    others.forEach((p) => p.catch(() => {}));
+    /* On a computer that makes speech more slowly than it reads it, reading has to stop now and
+       then. When it does, get the next two sentences as well, so it stops less often. */
+    let isMade = false;
+    first.then(() => (isMade = true), () => {});
+    const stopped = performance.now() - lastEnd < 1500;
+    const gather = Promise.resolve().then(() => (stopped && slow && !isMade ? others.slice(0, 2) : []));
+    waitingFor = [text];
+    if (stopped && slow) waitingFor.push(...ahead.slice(0, 2));
+    waitingFor = waitingFor.filter((t) => t === text || queue.some((job) => job.text === t) || (busy && busy.text === t));
     tell(ready ? "making" : "loading");
     const done = new Promise((resolve, reject) => {
       finish = resolve;
-      make(text, opts).then(({ audio, rate }) => {
+      const all = gather.then((more) => Promise.all([first, Promise.allSettled(more)]));
+      all.then(([{ audio, rate }]) => {
         if (cancelled) return resolve();
         const Ctx = root.AudioContext || root.webkitAudioContext;
         if (!audioCtx) audioCtx = new Ctx();
@@ -214,7 +235,10 @@
         source = audioCtx.createBufferSource();
         source.buffer = buf;
         source.connect(audioCtx.destination);
-        source.onended = () => resolve();
+        source.onended = () => {
+          lastEnd = performance.now();
+          resolve();
+        };
         source.start();
         if (stage === tell) stage = null;
         tell("playing");
@@ -238,5 +262,5 @@
     };
   }
 
-  root.DraftDeskBuiltinVoice = { supported, isDownloaded, download, remove, isReady: () => ready, expect, speak, prefetch };
+  root.DraftDeskBuiltinVoice = { supported, isDownloaded, download, remove, isReady: () => ready, expect, speak };
 })(typeof self !== "undefined" ? self : this);

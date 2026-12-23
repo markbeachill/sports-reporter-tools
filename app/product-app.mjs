@@ -67,6 +67,17 @@ const releases = [
     version: product.version,
     tag: "desktop-v" + product.version,
     date: product.released,
+    minor: true,
+    headline: "Minor updates: the downloaded voice stops less often",
+    changes: [
+      "The downloaded voice now gets several sentences ready ahead, so it pauses less between them. In the desktop app it also uses more of your computer's power, so it is quicker.",
+      "Choose a voice no longer tells you how to add Windows' Narrator voices. Windows does not let Sports Reporter or most browsers use them.",
+    ],
+  },
+  {
+    version: "0.3.0",
+    tag: "desktop-v0.3.0",
+    date: "23 December 2026",
     minor: false,
     headline: "Hear the coach's feedback read aloud",
     changes: [

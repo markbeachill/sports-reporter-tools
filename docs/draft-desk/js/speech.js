@@ -158,7 +158,7 @@
 
   /* The voices worth offering for an English. With opts.builtin (the built-in voice is on this
      computer) its speakers come first; then, for the student's English before other Englishes:
-     Windows' Narrator voices (there only with a free add-on), other voices on this computer,
+     natural voices on this computer (Windows does not offer its Narrator voices to browsers or this app, so they are rarely there), other voices on this computer,
      natural online voices (Edge's "Microsoft … Online (Natural)",
      which sound like Word's Read Aloud), other online voices; then by name.
      Each is {name, label, lang, kind, online, voice}; label is the short name, and kind one of
